@@ -580,6 +580,8 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getLeadById(input.id);
       }),
+    
+
   }),
 
   // =====================================================
@@ -641,6 +643,8 @@ export const appRouter = router({
       return await db.getTicketServices();
     }),
   }),
+
+
 });
 
 export type AppRouter = typeof appRouter;

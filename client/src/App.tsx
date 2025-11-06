@@ -10,6 +10,8 @@ import Projects from "./pages/Projects";
 import Customers from "./pages/Customers";
 import CustomerGroups from "./pages/CustomerGroups";
 import Invoices from "./pages/Invoices";
+import Tickets from "./pages/Tickets";
+import Leads from "./pages/Leads";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -21,6 +23,8 @@ function Router() {
       <Route path={"/customers"} component={Customers} />
       <Route path={"/customer-groups"} component={CustomerGroups} />
       <Route path={"/invoices"} component={Invoices} />
+      <Route path={"/tickets"} component={Tickets} />
+      <Route path={"/leads"} component={Leads} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
