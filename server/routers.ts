@@ -1,11 +1,60 @@
 import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { getDb } from "./db";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { notifications } from "../drizzle/schema";
+import { eq, and, desc } from "drizzle-orm";;
 
 export const appRouter = router({
+  notifications: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) return [];
+      const result = await db.select().from(notifications).where(eq(notifications.userId, ctx.user.id)).orderBy(desc(notifications.createdAt)).limit(50);
+      return result;
+    }),
+    unreadCount: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) return 0;
+      const result = await db.select().from(notifications).where(and(eq(notifications.userId, ctx.user.id), eq(notifications.isRead, 0)));
+      return result.length;
+    }),
+    markAsRead: protectedProcedure.input(z.object({ id: z.number() })).mutation(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) return { success: false };
+      await db.update(notifications).set({ isRead: 1 }).where(and(eq(notifications.id, input.id), eq(notifications.userId, ctx.user.id)));
+      return { success: true };
+    }),
+    markAllAsRead: protectedProcedure.mutation(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) return { success: false };
+      await db.update(notifications).set({ isRead: 1 }).where(eq(notifications.userId, ctx.user.id));
+      return { success: true };
+    }),
+    create: protectedProcedure.input(z.object({
+      title: z.string(),
+      message: z.string(),
+      type: z.enum(["info", "success", "warning", "error"]).optional(),
+      module: z.string().optional(),
+      relatedId: z.number().optional(),
+    })).mutation(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) return { success: false };
+      await db.insert(notifications).values({
+        userId: ctx.user.id,
+        title: input.title,
+        message: input.message,
+        type: input.type || "info",
+        module: input.module,
+        relatedId: input.relatedId,
+        isRead: 0,
+      });
+      return { success: true };
+    }),
+  }),
   system: systemRouter,
   
   auth: router({

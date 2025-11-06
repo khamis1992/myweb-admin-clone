@@ -554,12 +554,15 @@ export const taggables = mysqlTable("taggables", {
 
 export const notifications = mysqlTable("notifications", {
   id: int("id").autoincrement().primaryKey(),
-  staffId: int("staffId").references(() => staff.id, { onDelete: "cascade" }).notNull(),
+  userId: int("userId").notNull(),
+  staffId: int("staffId").references(() => staff.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message").notNull(),
-  type: varchar("type", { length: 100 }),
+  type: mysqlEnum("type", ["info", "success", "warning", "error"]).default("info").notNull(),
+  module: varchar("module", { length: 50 }),
+  relatedId: int("relatedId"),
   link: varchar("link", { length: 500 }),
-  read: boolean("read").default(false),
+  isRead: int("isRead").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

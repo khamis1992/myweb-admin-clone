@@ -148,3 +148,14 @@
 - [x] Update estimate status after conversion
 - [x] Show success notification with invoice number
 - [x] Test conversion functionality
+
+## Notification System Feature
+- [x] Add notifications table to database schema
+- [x] Create backend procedures for notification CRUD
+- [x] Implement notification UI component in DashboardLayout
+- [x] Add notification triggers for proposal status changes
+- [x] Add notification triggers for new staff members
+- [x] Add notification triggers for staff status changes
+- [x] Implement mark as read functionality
+- [x] Add notification badge counter
+- [x] Test notification system

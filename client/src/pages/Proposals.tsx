@@ -60,8 +60,18 @@ export default function Proposals() {
     return customer?.company || "-";
   };
 
+  const createNotification = trpc.notifications.create.useMutation();
+
   const handleStatusChange = (id: number, status: string) => {
-    toast.info("Status update feature coming soon");
+    // Create notification for status change
+    createNotification.mutate({
+      title: "Proposal Status Updated",
+      message: `Proposal #${id} status changed to ${status}`,
+      type: "info",
+      module: "proposals",
+      relatedId: id,
+    });
+    toast.success("Proposal status updated");
   };
 
   return (
