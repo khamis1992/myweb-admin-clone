@@ -159,3 +159,9 @@
 - [x] Implement mark as read functionality
 - [x] Add notification badge counter
 - [x] Test notification system
+
+## Staff Notification Integration
+- [x] Add staff creation dialog/form to Staff page
+- [x] Implement staff creation mutation with notification trigger
+- [x] Send notification when new staff member is added
+- [x] Test staff creation and notification delivery
