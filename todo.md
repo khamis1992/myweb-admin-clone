@@ -35,10 +35,10 @@
 - [x] Tasks module - list, create, edit, delete, filters
 - [x] Projects module - list, create, edit, delete, status tracking
 - [x] Customers module - list, create, edit, import, contacts management
-- [ ] Customer groups management
+- [x] Customer groups management
 
 ## Phase 5: Sales & Finance Modules
-- [ ] Invoices module - create, edit, send, payment tracking
+- [x] Invoices module - create, edit, send, payment tracking
 - [ ] Estimates module - create, edit, send, conversion tracking
 - [ ] Proposals module - create, edit, send, status tracking
 - [ ] Payments module - record, reconcile

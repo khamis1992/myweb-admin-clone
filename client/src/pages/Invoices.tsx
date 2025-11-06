@@ -1,0 +1,382 @@
+import DashboardLayout from "@/components/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { trpc } from "@/lib/trpc";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Plus, Pencil, Trash2, FileText, Eye, Send } from "lucide-react";
+
+const STATUS_COLORS = {
+  draft: "bg-gray-500",
+  sent: "bg-blue-500",
+  paid: "bg-green-500",
+  overdue: "bg-red-500",
+  cancelled: "bg-gray-400",
+};
+
+export default function Invoices() {
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    customerId: "",
+    invoiceNumber: "",
+    invoiceDate: new Date().toISOString().split('T')[0],
+    dueDate: "",
+    status: "draft",
+    subtotal: "0",
+    tax: "0",
+    discount: "0",
+    total: "0",
+    notes: "",
+  });
+
+  const { data: invoices, isLoading } = trpc.invoices.list.useQuery();
+  const { data: customers } = trpc.customers.list.useQuery();
+  const utils = trpc.useUtils();
+
+  const createInvoice = trpc.invoices.create.useMutation({
+    onSuccess: () => {
+      toast.success("Invoice created successfully");
+      utils.invoices.list.invalidate();
+      utils.dashboard.stats.invalidate();
+      setIsCreateOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast.error("Failed to create invoice: " + error.message);
+    },
+  });
+
+  const deleteInvoice = trpc.invoices.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Invoice deleted successfully");
+      utils.invoices.list.invalidate();
+      utils.dashboard.stats.invalidate();
+    },
+    onError: (error: any) => {
+      toast.error("Failed to delete invoice: " + error.message);
+    },
+  });
+
+  const resetForm = () => {
+    setFormData({
+      customerId: "",
+      invoiceNumber: "",
+      invoiceDate: new Date().toISOString().split('T')[0],
+      dueDate: "",
+      status: "draft",
+      subtotal: "0",
+      tax: "0",
+      discount: "0",
+      total: "0",
+      notes: "",
+    });
+  };
+
+  const handleCreate = () => {
+    if (!formData.customerId || !formData.invoiceNumber) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+    
+    createInvoice.mutate({
+      customerId: parseInt(formData.customerId),
+      number: formData.invoiceNumber,
+      date: formData.invoiceDate,
+      dueDate: formData.dueDate,
+      status: formData.status as any,
+      subtotal: parseFloat(formData.subtotal),
+      total: parseFloat(formData.total),
+      clientNote: formData.notes || undefined,
+    });
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to delete this invoice?")) {
+      deleteInvoice.mutate({ id });
+    }
+  };
+
+  const getCustomerName = (customerId: number) => {
+    const customer = customers?.find(c => c.id === customerId);
+    return customer?.company || "Unknown";
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(amount);
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
+            <p className="text-muted-foreground mt-2">
+              Manage and track all your invoices
+            </p>
+          </div>
+          <Button onClick={() => setIsCreateOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Invoice
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              All Invoices
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="text-center py-8 text-muted-foreground">Loading...</div>
+            ) : !invoices || invoices.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No invoices found. Create your first invoice to get started.
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Invoice #</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoices.map((invoice) => (
+                    <TableRow key={invoice.id}>
+                      <TableCell className="font-medium">{invoice.number}</TableCell>
+                      <TableCell>{getCustomerName(invoice.customerId)}</TableCell>
+                      <TableCell>{formatDate(invoice.date)}</TableCell>
+                      <TableCell>{invoice.dueDate ? formatDate(invoice.dueDate) : '-'}</TableCell>
+                      <TableCell className="font-semibold">{formatCurrency(invoice.total || 0)}</TableCell>
+                      <TableCell>
+                        <Badge className={STATUS_COLORS[invoice.status as keyof typeof STATUS_COLORS]}>
+                          {invoice.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="sm" title="View">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" title="Send">
+                            <Send className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(invoice.id)}
+                            title="Delete"
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Create Dialog */}
+      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Create New Invoice</DialogTitle>
+            <DialogDescription>
+              Fill in the invoice details below
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="customer">Customer *</Label>
+              <Select value={formData.customerId} onValueChange={(value) => setFormData({ ...formData, customerId: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select customer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {customers?.map((customer) => (
+                    <SelectItem key={customer.id} value={customer.id.toString()}>
+                      {customer.company}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invoiceNumber">Invoice Number *</Label>
+              <Input
+                id="invoiceNumber"
+                placeholder="INV-001"
+                value={formData.invoiceNumber}
+                onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invoiceDate">Invoice Date *</Label>
+              <Input
+                id="invoiceDate"
+                type="date"
+                value={formData.invoiceDate}
+                onChange={(e) => setFormData({ ...formData, invoiceDate: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="dueDate">Due Date *</Label>
+              <Input
+                id="dueDate"
+                type="date"
+                value={formData.dueDate}
+                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="status">Status</Label>
+              <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="sent">Sent</SelectItem>
+                  <SelectItem value="paid">Paid</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="subtotal">Subtotal</Label>
+              <Input
+                id="subtotal"
+                type="number"
+                step="0.01"
+                value={formData.subtotal}
+                onChange={(e) => {
+                  const subtotal = parseFloat(e.target.value) || 0;
+                  const tax = parseFloat(formData.tax) || 0;
+                  const discount = parseFloat(formData.discount) || 0;
+                  const total = subtotal + tax - discount;
+                  setFormData({ ...formData, subtotal: e.target.value, total: total.toFixed(2) });
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tax">Tax</Label>
+              <Input
+                id="tax"
+                type="number"
+                step="0.01"
+                value={formData.tax}
+                onChange={(e) => {
+                  const subtotal = parseFloat(formData.subtotal) || 0;
+                  const tax = parseFloat(e.target.value) || 0;
+                  const discount = parseFloat(formData.discount) || 0;
+                  const total = subtotal + tax - discount;
+                  setFormData({ ...formData, tax: e.target.value, total: total.toFixed(2) });
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="discount">Discount</Label>
+              <Input
+                id="discount"
+                type="number"
+                step="0.01"
+                value={formData.discount}
+                onChange={(e) => {
+                  const subtotal = parseFloat(formData.subtotal) || 0;
+                  const tax = parseFloat(formData.tax) || 0;
+                  const discount = parseFloat(e.target.value) || 0;
+                  const total = subtotal + tax - discount;
+                  setFormData({ ...formData, discount: e.target.value, total: total.toFixed(2) });
+                }}
+              />
+            </div>
+            <div className="col-span-2 space-y-2">
+              <Label htmlFor="total">Total</Label>
+              <Input
+                id="total"
+                type="number"
+                step="0.01"
+                value={formData.total}
+                readOnly
+                className="font-bold text-lg"
+              />
+            </div>
+            <div className="col-span-2 space-y-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Input
+                id="notes"
+                placeholder="Optional notes"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsCreateOpen(false);
+                resetForm();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreate} disabled={createInvoice.isPending}>
+              {createInvoice.isPending ? "Creating..." : "Create Invoice"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </DashboardLayout>
+  );
+}

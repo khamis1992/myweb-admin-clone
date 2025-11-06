@@ -232,6 +232,38 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getCustomerContacts(input.customerId);
       }),
+    
+    listGroups: protectedProcedure.query(async () => {
+      return await db.getCustomerGroups();
+    }),
+    
+    createGroup: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.createCustomerGroup(input.name, input.description);
+        return { success: true };
+      }),
+    
+    updateGroup: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateCustomerGroup(input.id, input.name, input.description);
+        return { success: true };
+      }),
+    
+    deleteGroup: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteCustomerGroup(input.id);
+        return { success: true };
+      }),
   }),
 
   // =====================================================

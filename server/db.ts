@@ -179,6 +179,32 @@ export async function getCustomerContacts(customerId: number) {
   return await db.select().from(customerContacts).where(eq(customerContacts.customerId, customerId));
 }
 
+export async function getCustomerGroups() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(customerGroups);
+}
+
+export async function createCustomerGroup(name: string, description?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(customerGroups).values({ name, description: description || null });
+}
+
+export async function updateCustomerGroup(id: number, name: string, description?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(customerGroups)
+    .set({ name, description: description || null })
+    .where(eq(customerGroups.id, id));
+}
+
+export async function deleteCustomerGroup(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(customerGroups).where(eq(customerGroups.id, id));
+}
+
 // =====================================================
 // PROJECT MANAGEMENT
 // =====================================================
