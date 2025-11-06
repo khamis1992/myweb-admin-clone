@@ -39,7 +39,7 @@
 
 ## Phase 5: Sales & Finance Modules
 - [x] Invoices module - create, edit, send, payment tracking
-- [ ] Estimates module - create, edit, send, conversion tracking
+- [x] Estimates module - create, edit, send, conversion tracking
 - [ ] Proposals module - create, edit, send, status tracking
 - [ ] Payments module - record, reconcile
 - [ ] Credit Notes module
