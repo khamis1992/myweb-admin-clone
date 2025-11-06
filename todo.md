@@ -92,3 +92,13 @@
 - [x] Add drag-and-drop functionality for widget reordering
 - [x] Persist user preferences to database
 - [x] Add reset to default option
+
+## Dashboard Presets Feature
+- [x] Update schema to support multiple named presets per user
+- [x] Create backend procedures for creating, listing, updating, deleting presets
+- [x] Add preset selector dropdown in dashboard
+- [x] Implement create new preset dialog
+- [x] Add ability to rename presets
+- [x] Add ability to delete presets
+- [x] Add ability to set a default preset
+- [x] Test switching between presets

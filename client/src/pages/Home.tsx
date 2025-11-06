@@ -2,7 +2,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical } from "lucide-react";
+import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Edit2, Check } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -14,7 +14,15 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   DndContext,
   closestCenter,
@@ -111,10 +119,14 @@ function SortableWidgetItem({ id, children }: { id: string; children: React.Reac
 
 export default function Home() {
   const { data: stats, isLoading: statsLoading } = trpc.dashboard.stats.useQuery();
-  const { data: preferences, isLoading: prefsLoading } = trpc.dashboard.getPreferences.useQuery();
+  const { data: presets, isLoading: presetsLoading } = trpc.dashboard.getPresets.useQuery();
+  const { data: defaultPreset } = trpc.dashboard.getDefaultPreset.useQuery();
   const utils = trpc.useUtils();
 
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
+  const [isCreatePresetOpen, setIsCreatePresetOpen] = useState(false);
+  const [currentPresetId, setCurrentPresetId] = useState<number | null>(null);
+  const [presetName, setPresetName] = useState("");
   const [visibleWidgets, setVisibleWidgets] = useState<string[]>(
     AVAILABLE_WIDGETS.map(w => w.id)
   );
@@ -122,23 +134,55 @@ export default function Home() {
     AVAILABLE_WIDGETS.map(w => w.id)
   );
 
-  const savePreferences = trpc.dashboard.savePreferences.useMutation({
+  const createPreset = trpc.dashboard.createPreset.useMutation({
     onSuccess: () => {
-      toast.success("Dashboard preferences saved");
-      utils.dashboard.getPreferences.invalidate();
-      setIsCustomizeOpen(false);
+      toast.success("Preset created successfully");
+      utils.dashboard.getPresets.invalidate();
+      utils.dashboard.getDefaultPreset.invalidate();
+      setIsCreatePresetOpen(false);
+      setPresetName("");
     },
-    onError: (error) => {
-      toast.error("Failed to save preferences: " + error.message);
+    onError: (error: any) => {
+      toast.error("Failed to create preset: " + error.message);
     },
   });
 
+  const updatePreset = trpc.dashboard.updatePreset.useMutation({
+    onSuccess: () => {
+      toast.success("Preset updated successfully");
+      utils.dashboard.getPresets.invalidate();
+      utils.dashboard.getDefaultPreset.invalidate();
+      setIsCustomizeOpen(false);
+    },
+    onError: (error: any) => {
+      toast.error("Failed to update preset: " + error.message);
+    },
+  });
+
+  const deletePreset = trpc.dashboard.deletePreset.useMutation({
+    onSuccess: () => {
+      toast.success("Preset deleted successfully");
+      utils.dashboard.getPresets.invalidate();
+      utils.dashboard.getDefaultPreset.invalidate();
+    },
+    onError: (error: any) => {
+      toast.error("Failed to delete preset: " + error.message);
+    },
+  });
+
+  // Load default preset or first preset on mount
   useEffect(() => {
-    if (preferences) {
-      setVisibleWidgets(preferences.visibleWidgets);
-      setWidgetOrder(preferences.widgetOrder);
+    if (defaultPreset) {
+      setCurrentPresetId(defaultPreset.id);
+      setVisibleWidgets(defaultPreset.visibleWidgets);
+      setWidgetOrder(defaultPreset.widgetOrder);
+    } else if (presets && presets.length > 0) {
+      const first = presets[0];
+      setCurrentPresetId(first.id);
+      setVisibleWidgets(first.visibleWidgets);
+      setWidgetOrder(first.widgetOrder);
     }
-  }, [preferences]);
+  }, [defaultPreset, presets]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -167,19 +211,59 @@ export default function Home() {
     );
   };
 
-  const handleSave = () => {
-    savePreferences.mutate({ visibleWidgets, widgetOrder });
+  const handleSaveChanges = () => {
+    if (currentPresetId) {
+      updatePreset.mutate({
+        id: currentPresetId,
+        visibleWidgets,
+        widgetOrder,
+      });
+    }
   };
 
-  const handleReset = () => {
-    const defaultIds = AVAILABLE_WIDGETS.map(w => w.id);
-    setVisibleWidgets(defaultIds);
-    setWidgetOrder(defaultIds);
+  const handleCreatePreset = () => {
+    if (!presetName.trim()) {
+      toast.error("Please enter a preset name");
+      return;
+    }
+    createPreset.mutate({
+      name: presetName,
+      visibleWidgets,
+      widgetOrder,
+      isDefault: !presets || presets.length === 0,
+    });
+  };
+
+  const handleSwitchPreset = (presetId: string) => {
+    const preset = presets?.find(p => p.id === parseInt(presetId));
+    if (preset) {
+      setCurrentPresetId(preset.id);
+      setVisibleWidgets(preset.visibleWidgets);
+      setWidgetOrder(preset.widgetOrder);
+    }
+  };
+
+  const handleDeletePreset = (id: number) => {
+    if (confirm("Are you sure you want to delete this preset?")) {
+      deletePreset.mutate({ id });
+      if (currentPresetId === id) {
+        setCurrentPresetId(null);
+        const defaultIds = AVAILABLE_WIDGETS.map(w => w.id);
+        setVisibleWidgets(defaultIds);
+        setWidgetOrder(defaultIds);
+      }
+    }
+  };
+
+  const handleSetDefault = (id: number) => {
+    updatePreset.mutate({ id, isDefault: true });
   };
 
   const orderedWidgets = widgetOrder
     .map(id => AVAILABLE_WIDGETS.find(w => w.id === id))
     .filter((w): w is WidgetConfig => w !== undefined && visibleWidgets.includes(w.id));
+
+  const currentPreset = presets?.find(p => p.id === currentPresetId);
 
   return (
     <DashboardLayout>
@@ -191,13 +275,33 @@ export default function Home() {
               Welcome back! Here's an overview of your business.
             </p>
           </div>
-          <Button variant="outline" onClick={() => setIsCustomizeOpen(true)}>
-            <Settings2 className="mr-2 h-4 w-4" />
-            Customize
-          </Button>
+          <div className="flex items-center gap-2">
+            {presets && presets.length > 0 && (
+              <Select value={currentPresetId?.toString() || ""} onValueChange={handleSwitchPreset}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Select preset" />
+                </SelectTrigger>
+                <SelectContent>
+                  {presets.map((preset) => (
+                    <SelectItem key={preset.id} value={preset.id.toString()}>
+                      {preset.name} {preset.isDefault && "(Default)"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <Button variant="outline" onClick={() => setIsCustomizeOpen(true)}>
+              <Settings2 className="mr-2 h-4 w-4" />
+              Customize
+            </Button>
+            <Button onClick={() => setIsCreatePresetOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Preset
+            </Button>
+          </div>
         </div>
 
-        {statsLoading || prefsLoading ? (
+        {statsLoading || presetsLoading ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(5)].map((_, i) => (
               <Card key={i}>
@@ -263,10 +367,11 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Customize Dialog */}
       <Dialog open={isCustomizeOpen} onOpenChange={setIsCustomizeOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Customize Dashboard</DialogTitle>
+            <DialogTitle>Customize Dashboard - {currentPreset?.name || "Default"}</DialogTitle>
             <DialogDescription>
               Select which widgets to display and drag to reorder them.
             </DialogDescription>
@@ -322,20 +427,94 @@ export default function Home() {
                 </SortableContext>
               </DndContext>
             </div>
+
+            {presets && presets.length > 0 && (
+              <div>
+                <h3 className="text-sm font-medium mb-3">Manage Presets</h3>
+                <div className="space-y-2">
+                  {presets.map((preset) => (
+                    <div key={preset.id} className="flex items-center justify-between p-2 rounded-md border">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{preset.name}</span>
+                        {preset.isDefault && (
+                          <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded">
+                            Default
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {!preset.isDefault && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleSetDefault(preset.id)}
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeletePreset(preset.id)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={handleReset}>
-              Reset to Default
-            </Button>
             <Button
               variant="outline"
               onClick={() => setIsCustomizeOpen(false)}
             >
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={savePreferences.isPending}>
-              {savePreferences.isPending ? "Saving..." : "Save Changes"}
+            <Button onClick={handleSaveChanges} disabled={updatePreset.isPending || !currentPresetId}>
+              {updatePreset.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Preset Dialog */}
+      <Dialog open={isCreatePresetOpen} onOpenChange={setIsCreatePresetOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Preset</DialogTitle>
+            <DialogDescription>
+              Save your current dashboard layout as a new preset.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="presetName">Preset Name</Label>
+              <Input
+                id="presetName"
+                placeholder="e.g., Sales View, Operations Dashboard"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsCreatePresetOpen(false);
+                setPresetName("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreatePreset} disabled={createPreset.isPending}>
+              {createPreset.isPending ? "Creating..." : "Create Preset"}
             </Button>
           </DialogFooter>
         </DialogContent>

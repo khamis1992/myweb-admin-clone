@@ -6,7 +6,7 @@ import {
   tickets, ticketReplies, timesheets, documents, contracts, leads,
   subscriptions, kbArticles, roles, taxRates, items, ticketDepartments,
   ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
-  tags, settings, emailTemplates, notifications, activityLog, dashboardPreferences,
+  tags, settings, emailTemplates, notifications, activityLog, dashboardPresets,
   InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -498,34 +498,80 @@ export async function getDashboardStats() {
 }
 
 // =====================================================
-// DASHBOARD PREFERENCES
+// DASHBOARD PRESETS
 // =====================================================
 
-export async function getDashboardPreferences(userId: number) {
+export async function getDashboardPresets(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(dashboardPresets).where(eq(dashboardPresets.userId, userId));
+}
+
+export async function getDefaultPreset(userId: number) {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(dashboardPreferences).where(eq(dashboardPreferences.userId, userId)).limit(1);
+  const result = await db.select().from(dashboardPresets)
+    .where(and(eq(dashboardPresets.userId, userId), eq(dashboardPresets.isDefault, true)))
+    .limit(1);
   return result[0];
 }
 
-export async function saveDashboardPreferences(userId: number, visibleWidgets: string[], widgetOrder: string[]) {
+export async function getPresetById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(dashboardPresets).where(eq(dashboardPresets.id, id)).limit(1);
+  return result[0];
+}
+
+export async function createDashboardPreset(userId: number, name: string, visibleWidgets: string[], widgetOrder: string[], isDefault: boolean = false) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
-  const existing = await getDashboardPreferences(userId);
-  
-  if (existing) {
-    await db.update(dashboardPreferences)
-      .set({
-        visibleWidgets: JSON.stringify(visibleWidgets),
-        widgetOrder: JSON.stringify(widgetOrder),
-      })
-      .where(eq(dashboardPreferences.userId, userId));
-  } else {
-    await db.insert(dashboardPreferences).values({
-      userId,
-      visibleWidgets: JSON.stringify(visibleWidgets),
-      widgetOrder: JSON.stringify(widgetOrder),
-    });
+  // If setting as default, unset other defaults first
+  if (isDefault) {
+    await db.update(dashboardPresets)
+      .set({ isDefault: false })
+      .where(eq(dashboardPresets.userId, userId));
   }
+  
+  const result = await db.insert(dashboardPresets).values({
+    userId,
+    name,
+    visibleWidgets: JSON.stringify(visibleWidgets),
+    widgetOrder: JSON.stringify(widgetOrder),
+    isDefault,
+  });
+  
+  return result;
+}
+
+export async function updateDashboardPreset(id: number, name?: string, visibleWidgets?: string[], widgetOrder?: string[], isDefault?: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const preset = await getPresetById(id);
+  if (!preset) throw new Error("Preset not found");
+  
+  // If setting as default, unset other defaults first
+  if (isDefault) {
+    await db.update(dashboardPresets)
+      .set({ isDefault: false })
+      .where(eq(dashboardPresets.userId, preset.userId));
+  }
+  
+  const updates: any = {};
+  if (name !== undefined) updates.name = name;
+  if (visibleWidgets !== undefined) updates.visibleWidgets = JSON.stringify(visibleWidgets);
+  if (widgetOrder !== undefined) updates.widgetOrder = JSON.stringify(widgetOrder);
+  if (isDefault !== undefined) updates.isDefault = isDefault;
+  
+  await db.update(dashboardPresets)
+    .set(updates)
+    .where(eq(dashboardPresets.id, id));
+}
+
+export async function deleteDashboardPreset(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(dashboardPresets).where(eq(dashboardPresets.id, id));
 }

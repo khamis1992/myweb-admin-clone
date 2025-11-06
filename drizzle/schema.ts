@@ -574,11 +574,13 @@ export const activityLog = mysqlTable("activityLog", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const dashboardPreferences = mysqlTable("dashboardPreferences", {
+export const dashboardPresets = mysqlTable("dashboardPresets", {
   id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").references(() => users.id, { onDelete: "cascade" }).notNull().unique(),
+  userId: int("userId").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
   visibleWidgets: text("visibleWidgets").notNull(), // JSON array of widget IDs
   widgetOrder: text("widgetOrder").notNull(), // JSON array defining order
+  isDefault: boolean("isDefault").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

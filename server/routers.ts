@@ -27,22 +27,75 @@ export const appRouter = router({
       return await db.getDashboardStats();
     }),
     
-    getPreferences: protectedProcedure.query(async ({ ctx }) => {
-      const prefs = await db.getDashboardPreferences(ctx.user.id);
-      if (!prefs) return null;
+    // Get all presets for the current user
+    getPresets: protectedProcedure.query(async ({ ctx }) => {
+      const presets = await db.getDashboardPresets(ctx.user.id);
+      return presets.map(p => ({
+        id: p.id,
+        name: p.name,
+        visibleWidgets: JSON.parse(p.visibleWidgets),
+        widgetOrder: JSON.parse(p.widgetOrder),
+        isDefault: p.isDefault,
+      }));
+    }),
+    
+    // Get the default preset
+    getDefaultPreset: protectedProcedure.query(async ({ ctx }) => {
+      const preset = await db.getDefaultPreset(ctx.user.id);
+      if (!preset) return null;
       return {
-        visibleWidgets: JSON.parse(prefs.visibleWidgets),
-        widgetOrder: JSON.parse(prefs.widgetOrder),
+        id: preset.id,
+        name: preset.name,
+        visibleWidgets: JSON.parse(preset.visibleWidgets),
+        widgetOrder: JSON.parse(preset.widgetOrder),
+        isDefault: preset.isDefault,
       };
     }),
     
-    savePreferences: protectedProcedure
+    // Create a new preset
+    createPreset: protectedProcedure
       .input(z.object({
+        name: z.string(),
         visibleWidgets: z.array(z.string()),
         widgetOrder: z.array(z.string()),
+        isDefault: z.boolean().optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        await db.saveDashboardPreferences(ctx.user.id, input.visibleWidgets, input.widgetOrder);
+        await db.createDashboardPreset(
+          ctx.user.id,
+          input.name,
+          input.visibleWidgets,
+          input.widgetOrder,
+          input.isDefault || false
+        );
+        return { success: true };
+      }),
+    
+    // Update an existing preset
+    updatePreset: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        visibleWidgets: z.array(z.string()).optional(),
+        widgetOrder: z.array(z.string()).optional(),
+        isDefault: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateDashboardPreset(
+          input.id,
+          input.name,
+          input.visibleWidgets,
+          input.widgetOrder,
+          input.isDefault
+        );
+        return { success: true };
+      }),
+    
+    // Delete a preset
+    deletePreset: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteDashboardPreset(input.id);
         return { success: true };
       }),
   }),
