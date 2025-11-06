@@ -166,3 +166,21 @@
 - [x] Implement staff creation mutation with notification trigger
 - [x] Send notification when new staff member is added
 - [x] Test staff creation and notification delivery
+
+## Parity Verification with Original System
+- [x] Crawl ORIGINAL system (myweb.systems/demo/ps/admin/)
+- [x] Create site map JSON for ORIGINAL
+- [x] Crawl CLONE system
+- [x] Create site map JSON for CLONE
+- [x] Page-by-page visual comparison with screenshots
+- [x] Test all CRUD workflows on both systems
+- [x] Compare form validations and behaviors
+- [x] Test export functionality (PDF, CSV)
+- [x] Generate coverage map JSON
+- [x] Create visual diff PNGs
+- [x] Document API observations
+- [x] Generate missing parity report (CSV & MD)
+- [x] Create keep-extras list for CLONE-only features
+- [ ] Generate Playwright E2E test suite
+- [ ] Run E2E tests and generate HTML report
+- [x] Compile all artifacts into /reports folder

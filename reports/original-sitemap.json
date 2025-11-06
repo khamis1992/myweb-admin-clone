@@ -1,0 +1,236 @@
+{
+  "system": "ORIGINAL",
+  "base_url": "https://myweb.systems/demo/ps/admin/",
+  "crawl_timestamp": "2025-11-07T16:10:00Z",
+  "authentication": {
+    "email": "demo@myweb.systems",
+    "status": "logged_in",
+    "user": "DEMO ADMIN"
+  },
+  "navigation_structure": {
+    "main_menu": [
+      {
+        "label": "Dashboard",
+        "route": "/",
+        "badge": "48",
+        "visited": true
+      },
+      {
+        "label": "Tasks",
+        "route": "/tasks",
+        "badge": "47",
+        "visited": false
+      },
+      {
+        "label": "Projects",
+        "route": "/projects",
+        "badge": "45",
+        "visited": false
+      },
+      {
+        "label": "Accounting",
+        "route": "/accounting",
+        "badge": "44",
+        "visited": false,
+        "has_submenu": true
+      },
+      {
+        "label": "Sales",
+        "route": "/sales",
+        "badge": "50",
+        "visited": false,
+        "has_submenu": true
+      },
+      {
+        "label": "Expenses",
+        "route": "/expenses",
+        "badge": "61",
+        "visited": false
+      },
+      {
+        "label": "Estimate Request",
+        "route": "/estimate-request",
+        "badge": "52",
+        "visited": false
+      },
+      {
+        "label": "Subscriptions",
+        "route": "/subscriptions",
+        "badge": "55",
+        "visited": false
+      },
+      {
+        "label": "HR records",
+        "route": "/hr",
+        "badge": "53",
+        "visited": false
+      },
+      {
+        "label": "Timesheets & Leave",
+        "route": "/timesheets",
+        "badge": "55",
+        "visited": false
+      },
+      {
+        "label": "Documents",
+        "route": "/documents",
+        "badge": "56",
+        "visited": false
+      },
+      {
+        "label": "Contracts",
+        "route": "/contracts",
+        "badge": "57",
+        "visited": false
+      },
+      {
+        "label": "Customers",
+        "route": "/customers",
+        "badge": "58",
+        "visited": false
+      },
+      {
+        "label": "Leads",
+        "route": "/leads",
+        "badge": "59",
+        "visited": false
+      },
+      {
+        "label": "Support",
+        "route": "/support",
+        "badge": "60",
+        "visited": false
+      },
+      {
+        "label": "Flex Form",
+        "route": "/flex-form",
+        "badge": "61",
+        "visited": false
+      },
+      {
+        "label": "ImportSync",
+        "route": "/import-sync",
+        "badge": "62",
+        "visited": false
+      },
+      {
+        "label": "Knowledge Base",
+        "route": "/knowledge-base",
+        "badge": "63",
+        "visited": false
+      },
+      {
+        "label": "Utilities",
+        "route": "/utilities",
+        "badge": "64",
+        "visited": false
+      },
+      {
+        "label": "Reports",
+        "route": "/reports",
+        "badge": "65",
+        "visited": false
+      },
+      {
+        "label": "Setup",
+        "route": "/setup",
+        "badge": "66",
+        "visited": false
+      }
+    ],
+    "quick_add_menu": [
+      "Invoice",
+      "Estimate",
+      "Proposal",
+      "Credit Note",
+      "Customer",
+      "Subscription",
+      "Project",
+      "Task",
+      "Lead",
+      "Expense",
+      "Contract",
+      "Goal",
+      "Article",
+      "Ticket",
+      "Survey",
+      "Staff Member",
+      "Event"
+    ]
+  },
+  "pages": {
+    "dashboard": {
+      "route": "/",
+      "title": "Dashboard",
+      "visited": true,
+      "screenshot": "/home/ubuntu/screenshots/myweb_systems_2025-11-06_16-10-52_8009.webp",
+      "widgets": [
+        {
+          "type": "quota",
+          "label": "Storage Limit",
+          "value": "340 B/10 MB"
+        },
+        {
+          "type": "stat",
+          "label": "Invoices Awaiting...",
+          "value": "0 / 0"
+        },
+        {
+          "type": "stat",
+          "label": "Converted Leads",
+          "value": "0 / 0"
+        },
+        {
+          "type": "stat",
+          "label": "Projects In Progress...",
+          "value": "0 / 0"
+        },
+        {
+          "type": "stat",
+          "label": "Tasks Not Finished...",
+          "value": "0 / 0"
+        }
+      ],
+      "tabs": [
+        {
+          "label": "My Tasks",
+          "badge": "67",
+          "active": true
+        },
+        {
+          "label": "My Projects",
+          "badge": "68"
+        },
+        {
+          "label": "My Reminders",
+          "badge": "69"
+        },
+        {
+          "label": "Tickets",
+          "badge": "70"
+        },
+        {
+          "label": "Announcements",
+          "badge": "71"
+        },
+        {
+          "label": "Latest Activity",
+          "badge": "72"
+        }
+      ],
+      "table": {
+        "columns": ["#", "Name", "Status", "Start Date", "Tags", "Priority"],
+        "pagination": true,
+        "search": true,
+        "export": true,
+        "empty_state": "No entries found"
+      },
+      "actions": [
+        "Start Timer",
+        "View all timesheets",
+        "Mark all as read",
+        "Dashboard Options"
+      ]
+    }
+  }
+}
