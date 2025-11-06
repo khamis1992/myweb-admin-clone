@@ -30,7 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown, Calendar, X } from "lucide-react";
+import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown, Calendar, X, TrendingUp, BarChart3 } from "lucide-react";
+import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { exportInvoiceToPDF, exportInvoicesToCSV } from "@/lib/invoiceExport";
 
 const STATUS_COLORS = {
@@ -46,6 +47,7 @@ export default function Invoices() {
   const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
+  const [chartType, setChartType] = useState<'line' | 'bar' | 'area'>('line');
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: "",
@@ -206,6 +208,41 @@ export default function Invoices() {
     }
   };
 
+  const getChartData = () => {
+    if (!invoices) return [];
+    
+    // Group invoices by date and sum amounts
+    const dateMap = new Map<string, number>();
+    
+    invoices.forEach(invoice => {
+      const date = new Date(invoice.date).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+      const amount = invoice.total || 0;
+      dateMap.set(date, (dateMap.get(date) || 0) + amount);
+    });
+    
+    // Convert to array and sort by date
+    return Array.from(dateMap.entries())
+      .map(([date, amount]) => ({ date, amount }))
+      .sort((a, b) => {
+        const dateA = new Date(a.date);
+        const dateB = new Date(b.date);
+        return dateA.getTime() - dateB.getTime();
+      });
+  };
+
+  const getTotalAmount = () => {
+    if (!invoices) return 0;
+    return invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+  };
+
+  const getAverageAmount = () => {
+    if (!invoices || invoices.length === 0) return 0;
+    return getTotalAmount() / invoices.length;
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -305,6 +342,94 @@ export default function Invoices() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Invoice Chart */}
+        {invoices && invoices.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5" />
+                    Invoice Trends
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {startDate || endDate ? 'Filtered period' : 'All time'}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant={chartType === 'line' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setChartType('line')}
+                  >
+                    Line
+                  </Button>
+                  <Button
+                    variant={chartType === 'bar' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setChartType('bar')}
+                  >
+                    Bar
+                  </Button>
+                  <Button
+                    variant={chartType === 'area' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setChartType('area')}
+                  >
+                    Area
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                {chartType === 'line' ? (
+                  <LineChart data={getChartData()}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="amount" stroke="#3b82f6" strokeWidth={2} />
+                  </LineChart>
+                ) : chartType === 'bar' ? (
+                  <BarChart data={getChartData()}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="amount" fill="#3b82f6" />
+                  </BarChart>
+                ) : (
+                  <AreaChart data={getChartData()}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Area type="monotone" dataKey="amount" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
+                  </AreaChart>
+                )}
+              </ResponsiveContainer>
+              <div className="mt-4 grid grid-cols-3 gap-4">
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">Total Amount</p>
+                  <p className="text-2xl font-bold">{formatCurrency(getTotalAmount())}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">Average Amount</p>
+                  <p className="text-2xl font-bold">{formatCurrency(getAverageAmount())}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">Invoice Count</p>
+                  <p className="text-2xl font-bold">{invoices.length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>

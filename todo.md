@@ -130,3 +130,13 @@
 - [x] Apply date range filter to export functionality
 - [x] Add clear filter button
 - [x] Test date range filtering with various date ranges
+
+## Invoice Data Visualization Feature
+- [x] Install chart library (recharts or similar)
+- [x] Create invoice amount chart component
+- [x] Display chart above invoice list
+- [x] Integrate chart with date range filter
+- [x] Add chart type selector (line, bar, area)
+- [x] Show total amounts and trends
+- [x] Add chart legend and tooltips
+- [x] Test chart with various data sets
