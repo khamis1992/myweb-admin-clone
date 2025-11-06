@@ -486,7 +486,25 @@ export const appRouter = router({
         return await db.getEstimateById(input.id);
       }),
     
-
+    convertToInvoice: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        const estimate = await db.getEstimateById(input.id);
+        if (!estimate) throw new Error("Estimate not found");
+        
+        // Create invoice from estimate
+        const invoice = await db.createInvoice({
+          customerId: estimate.customerId,
+          number: `INV-${estimate.number}`,
+          total: estimate.total,
+          clientNote: estimate.clientNote,
+          status: "Draft",
+          date: new Date(),
+          dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        });
+        
+        return invoice;
+      }),
   }),
 
   // =====================================================

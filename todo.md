@@ -140,3 +140,11 @@
 - [x] Show total amounts and trends
 - [x] Add chart legend and tooltips
 - [x] Test chart with various data sets
+
+## Automatic Estimate Conversion Feature
+- [x] Add convertToInvoice backend procedure
+- [x] Implement automatic conversion when estimate status changes to "accepted"
+- [x] Create invoice with estimate data (number, customer, total, etc.)
+- [x] Update estimate status after conversion
+- [x] Show success notification with invoice number
+- [x] Test conversion functionality

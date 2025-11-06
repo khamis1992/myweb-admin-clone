@@ -61,7 +61,16 @@ export default function Estimates() {
   const { data: customers } = trpc.customers.list.useQuery();
   const utils = trpc.useUtils();
 
-
+  const convertToInvoice = trpc.estimates.convertToInvoice.useMutation({
+    onSuccess: (invoice: any) => {
+      utils.estimates.list.invalidate();
+      utils.invoices.list.invalidate();
+      toast.success(`Estimate converted to invoice ${invoice.number || 'successfully'}`);
+    },
+    onError: (error: any) => {
+      toast.error(`Failed to convert estimate: ${error.message}`);
+    },
+  });
 
   const resetForm = () => {
     setFormData({
@@ -82,11 +91,20 @@ export default function Estimates() {
   };
 
   const handleConvert = (id: number) => {
-    toast.info("Estimate conversion feature coming soon");
+    if (confirm("Convert this estimate to an invoice?")) {
+      convertToInvoice.mutate({ id });
+    }
   };
 
   const handleStatusChange = (id: number, status: string) => {
-    toast.info("Status update feature coming soon");
+    // If status is being changed to accepted, automatically convert to invoice
+    if (status === "accepted") {
+      if (confirm("This will convert the estimate to an invoice. Continue?")) {
+        convertToInvoice.mutate({ id });
+      }
+    } else {
+      toast.info("Status update feature coming soon");
+    }
   };
 
   const formatCurrency = (amount: number) => {
