@@ -148,8 +148,3 @@
 - [x] Update estimate status after conversion
 - [x] Show success notification with invoice number
 - [x] Test conversion functionality
-
-## Sales Route Fix
-- [x] Create Sales page component
-- [x] Add /sales route to App.tsx
-- [x] Test sales route accessibility
