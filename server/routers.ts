@@ -761,6 +761,22 @@ export const appRouter = router({
     list: protectedProcedure.query(async () => {
       return await db.getAllItems();
     }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        description: z.string(),
+        longDescription: z.string().optional(),
+        rate: z.number(),
+        taxRateId: z.number().optional(),
+        unit: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { items } = await import("../drizzle/schema");
+        const result = await database.insert(items).values(input);
+        return { success: true, id: result[0].insertId };
+      }),
   }),
 
   ticketDepartments: router({
