@@ -193,8 +193,8 @@
 - [x] Items/Products catalog - product/service library for invoices/estimates
 
 ### Phase 2: Financial & Recurring
-- [ ] Expenses module - expense tracking, categories, receipts
-- [ ] Subscriptions module - recurring billing, plans, customer subscriptions
+- [x] Expenses module - expense tracking, categories, receipts
+- [x] Subscriptions module - recurring billing, plans, customer subscriptions
 
 ### Phase 3: Time Management
 - [ ] Timesheets module - time entry, timer functionality, project tracking

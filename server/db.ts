@@ -4,7 +4,7 @@ import {
   InsertUser, users, staff, customers, customerContacts, projects, tasks,
   invoices, invoiceItems, estimates, estimateItems, proposals, payments,
   tickets, ticketReplies, timesheets, documents, contracts, leads,
-  subscriptions, kbArticles, roles, taxRates, items, ticketDepartments,
+  subscriptions, subscriptionPlans, kbArticles, roles, taxRates, items, ticketDepartments,
   ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
   tags, settings, emailTemplates, notifications, activityLog, dashboardPresets, userPreferences,
   InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
@@ -629,4 +629,20 @@ export async function setTourCompleted(userId: number, completed: boolean) {
       tourCompleted: completed,
     });
   }
+}
+
+// =====================================================
+// SUBSCRIPTIONS
+// =====================================================
+
+export async function getSubscriptions() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(subscriptions).orderBy(desc(subscriptions.createdAt));
+}
+
+export async function getSubscriptionPlans() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(subscriptionPlans);
 }

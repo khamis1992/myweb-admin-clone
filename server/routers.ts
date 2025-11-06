@@ -779,6 +779,34 @@ export const appRouter = router({
       }),
   }),
 
+  expenses: router({
+    list: protectedProcedure.query(async () => {
+      const database = await getDb();
+      if (!database) return [];
+      const { expenses } = await import("../drizzle/schema");
+      return await database.select().from(expenses);
+    }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        expenseDate: z.date(),
+        category: z.string(),
+        amount: z.number(),
+        note: z.string().optional(),
+        paymentMode: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { expenses } = await import("../drizzle/schema");
+        const result = await database.insert(expenses).values({
+          ...input,
+          amount: input.amount.toString(),
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
   ticketDepartments: router({
     list: protectedProcedure.query(async () => {
       return await db.getTicketDepartments();
@@ -788,6 +816,46 @@ export const appRouter = router({
   ticketServices: router({
     list: protectedProcedure.query(async () => {
       return await db.getTicketServices();
+    }),
+  }),
+
+  // =====================================================
+  // SUBSCRIPTIONS
+  // =====================================================
+  subscriptions: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getSubscriptions();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        customerId: z.number(),
+        planId: z.number(),
+        startDate: z.date(),
+        status: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { subscriptions } = await import("../drizzle/schema");
+        
+        // Calculate next billing date (30 days from start)
+        const nextBillingDate = new Date(input.startDate);
+        nextBillingDate.setDate(nextBillingDate.getDate() + 30);
+        
+        const result = await database.insert(subscriptions).values({
+          customerId: input.customerId,
+          planId: input.planId,
+          startDate: input.startDate,
+          nextBillingDate: nextBillingDate,
+          status: input.status === "active" ? "Active" : input.status === "cancelled" ? "Cancelled" : "Expired",
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
+  subscriptionPlans: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getSubscriptionPlans();
     }),
   }),
 

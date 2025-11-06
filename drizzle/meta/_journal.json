@@ -43,6 +43,13 @@
       "when": 1762462574046,
       "tag": "0005_silent_robin_chapel",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1762471015676,
+      "tag": "0006_gigantic_green_goblin",
+      "breakpoints": true
     }
   ]
 }

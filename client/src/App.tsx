@@ -17,6 +17,8 @@ import Proposals from "@/pages/Proposals";
 import Payments from "@/pages/Payments";
 import CreditNotes from "./pages/CreditNotes";
 import Items from "./pages/Items";
+import Expenses from "./pages/Expenses";
+import Subscriptions from "./pages/Subscriptions";
 import Staff from "./pages/Staff";
 
 function Router() {
@@ -36,6 +38,8 @@ function Router() {
       <Route path={"/payments"} component={Payments} />
       <Route path="/credit-notes" component={CreditNotes} />
       <Route path="/items" component={Items} />
+      <Route path="/expenses" component={Expenses} />
+      <Route path="/subscriptions" component={Subscriptions} />
       <Route path={"/staff"} component={Staff} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
