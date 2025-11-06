@@ -30,7 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, FileText, Eye, Send } from "lucide-react";
+import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown } from "lucide-react";
+import { exportInvoiceToPDF, exportInvoicesToCSV } from "@/lib/invoiceExport";
 
 const STATUS_COLORS = {
   draft: "bg-gray-500",
@@ -42,6 +43,7 @@ const STATUS_COLORS = {
 
 export default function Invoices() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: "",
@@ -142,6 +144,35 @@ export default function Invoices() {
     });
   };
 
+  const handleExportPDF = (invoice: any) => {
+    const invoiceWithCustomer = {
+      ...invoice,
+      customerName: getCustomerName(invoice.customerId),
+    };
+    exportInvoiceToPDF(invoiceWithCustomer);
+    toast.success("Invoice exported as PDF");
+  };
+
+  const handleExportCSV = (invoiceList: any[]) => {
+    const invoicesWithCustomer = invoiceList.map(inv => ({
+      ...inv,
+      customerName: getCustomerName(inv.customerId),
+    }));
+    exportInvoicesToCSV(invoicesWithCustomer);
+    toast.success(`${invoiceList.length} invoice(s) exported as CSV`);
+  };
+
+  const handleBulkExportPDF = () => {
+    const selected = invoices?.filter(inv => selectedInvoices.includes(inv.id)) || [];
+    selected.forEach(invoice => handleExportPDF(invoice));
+    toast.success(`${selected.length} invoice(s) exported as PDF`);
+  };
+
+  const handleBulkExportCSV = () => {
+    const selected = invoices?.filter(inv => selectedInvoices.includes(inv.id)) || [];
+    handleExportCSV(selected);
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -152,10 +183,30 @@ export default function Invoices() {
               Manage and track all your invoices
             </p>
           </div>
-          <Button onClick={() => setIsCreateOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Invoice
-          </Button>
+          <div className="flex gap-2">
+            {selectedInvoices.length > 0 && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => handleBulkExportPDF()}
+                >
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Export {selectedInvoices.length} as PDF
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleBulkExportCSV()}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Export {selectedInvoices.length} as CSV
+                </Button>
+              </>
+            )}
+            <Button onClick={() => setIsCreateOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Invoice
+            </Button>
+          </div>
         </div>
 
         <Card>
@@ -176,6 +227,20 @@ export default function Invoices() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12">
+                      <input
+                        type="checkbox"
+                        checked={selectedInvoices.length === invoices.length}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedInvoices(invoices.map(inv => inv.id));
+                          } else {
+                            setSelectedInvoices([]);
+                          }
+                        }}
+                        className="cursor-pointer"
+                      />
+                    </TableHead>
                     <TableHead>Invoice #</TableHead>
                     <TableHead>Customer</TableHead>
                     <TableHead>Date</TableHead>
@@ -188,6 +253,20 @@ export default function Invoices() {
                 <TableBody>
                   {invoices.map((invoice) => (
                     <TableRow key={invoice.id}>
+                      <TableCell>
+                        <input
+                          type="checkbox"
+                          checked={selectedInvoices.includes(invoice.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedInvoices([...selectedInvoices, invoice.id]);
+                            } else {
+                              setSelectedInvoices(selectedInvoices.filter(id => id !== invoice.id));
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{invoice.number}</TableCell>
                       <TableCell>{getCustomerName(invoice.customerId)}</TableCell>
                       <TableCell>{formatDate(invoice.date)}</TableCell>
@@ -203,8 +282,21 @@ export default function Invoices() {
                           <Button variant="ghost" size="sm" title="View">
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="sm" title="Send">
-                            <Send className="h-4 w-4" />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleExportPDF(invoice)}
+                            title="Export as PDF"
+                          >
+                            <FileDown className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleExportCSV([invoice])}
+                            title="Export as CSV"
+                          >
+                            <Download className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"

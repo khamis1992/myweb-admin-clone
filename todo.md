@@ -111,3 +111,14 @@
 - [x] Add user preference to track tour completion
 - [x] Add ability to restart tour
 - [x] Style tour tooltips to match app design
+
+## Invoice Export Feature
+- [x] Install PDF generation library (jsPDF or similar)
+- [x] Install CSV generation library
+- [x] Create backend procedure for generating invoice PDF
+- [x] Create backend procedure for generating invoice CSV
+- [x] Add export buttons to invoice list (PDF, CSV)
+- [x] Add single invoice export functionality
+- [x] Add bulk export selection
+- [x] Test PDF export with invoice data
+- [x] Test CSV export with invoice data
