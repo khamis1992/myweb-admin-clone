@@ -122,3 +122,11 @@
 - [x] Add bulk export selection
 - [x] Test PDF export with invoice data
 - [x] Test CSV export with invoice data
+
+## Invoice Date Range Filter Feature
+- [x] Add date range picker UI to Invoices page
+- [x] Add start date and end date input fields
+- [x] Implement date range filtering for invoice list
+- [x] Apply date range filter to export functionality
+- [x] Add clear filter button
+- [x] Test date range filtering with various date ranges

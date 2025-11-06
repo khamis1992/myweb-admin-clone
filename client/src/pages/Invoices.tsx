@@ -30,7 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown } from "lucide-react";
+import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown, Calendar, X } from "lucide-react";
 import { exportInvoiceToPDF, exportInvoicesToCSV } from "@/lib/invoiceExport";
 
 const STATUS_COLORS = {
@@ -44,6 +44,8 @@ const STATUS_COLORS = {
 export default function Invoices() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: "",
@@ -57,7 +59,24 @@ export default function Invoices() {
     notes: "",
   });
 
-  const { data: invoices, isLoading } = trpc.invoices.list.useQuery();
+  const { data: allInvoices, isLoading } = trpc.invoices.list.useQuery();
+  
+  // Filter invoices by date range
+  const invoices = allInvoices?.filter(invoice => {
+    if (!startDate && !endDate) return true;
+    const invoiceDate = new Date(invoice.date);
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+    
+    if (start && end) {
+      return invoiceDate >= start && invoiceDate <= end;
+    } else if (start) {
+      return invoiceDate >= start;
+    } else if (end) {
+      return invoiceDate <= end;
+    }
+    return true;
+  });
   const { data: customers } = trpc.customers.list.useQuery();
   const utils = trpc.useUtils();
 
@@ -173,6 +192,20 @@ export default function Invoices() {
     handleExportCSV(selected);
   };
 
+  const handleExportAllFiltered = (format: 'pdf' | 'csv') => {
+    if (!invoices || invoices.length === 0) {
+      toast.error("No invoices to export");
+      return;
+    }
+    
+    if (format === 'pdf') {
+      invoices.forEach(invoice => handleExportPDF(invoice));
+      toast.success(`${invoices.length} filtered invoice(s) exported as PDF`);
+    } else {
+      handleExportCSV(invoices);
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -184,7 +217,7 @@ export default function Invoices() {
             </p>
           </div>
           <div className="flex gap-2">
-            {selectedInvoices.length > 0 && (
+              {selectedInvoices.length > 0 ? (
               <>
                 <Button
                   variant="outline"
@@ -201,13 +234,77 @@ export default function Invoices() {
                   Export {selectedInvoices.length} as CSV
                 </Button>
               </>
-            )}
+            ) : (startDate || endDate) && invoices && invoices.length > 0 ? (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => handleExportAllFiltered('pdf')}
+                >
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Export Filtered ({invoices.length}) as PDF
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleExportAllFiltered('csv')}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Export Filtered ({invoices.length}) as CSV
+                </Button>
+              </>
+            ) : null}
             <Button onClick={() => setIsCreateOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               New Invoice
             </Button>
           </div>
         </div>
+
+        {/* Date Range Filter */}
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                <Label htmlFor="startDate" className="text-sm font-medium">From:</Label>
+                <Input
+                  id="startDate"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-40"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="endDate" className="text-sm font-medium">To:</Label>
+                <Input
+                  id="endDate"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-40"
+                />
+              </div>
+              {(startDate || endDate) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setStartDate("");
+                    setEndDate("");
+                  }}
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  Clear Filter
+                </Button>
+              )}
+              {invoices && allInvoices && (
+                <span className="text-sm text-muted-foreground ml-auto">
+                  Showing {invoices.length} of {allInvoices.length} invoices
+                </span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>
