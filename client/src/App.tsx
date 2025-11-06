@@ -13,6 +13,7 @@ import Invoices from "./pages/Invoices";
 import Tickets from "./pages/Tickets";
 import Leads from "./pages/Leads";
 import Estimates from "./pages/Estimates";
+import Sales from "./pages/Sales";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -27,6 +28,7 @@ function Router() {
       <Route path={"/tickets"} component={Tickets} />
       <Route path={"/leads"} component={Leads} />
       <Route path={"/estimates"} component={Estimates} />
+      <Route path={"/sales"} component={Sales} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
