@@ -84,3 +84,11 @@
 - [ ] Add screenshots
 - [ ] Push to GitHub repository
 - [ ] Create final checkpoint
+
+## Dashboard Customization Feature
+- [x] Add dashboard preferences table to schema
+- [x] Create backend procedures for saving/loading dashboard preferences
+- [x] Implement widget selection UI
+- [x] Add drag-and-drop functionality for widget reordering
+- [x] Persist user preferences to database
+- [x] Add reset to default option

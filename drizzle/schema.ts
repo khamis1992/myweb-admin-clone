@@ -574,6 +574,15 @@ export const activityLog = mysqlTable("activityLog", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const dashboardPreferences = mysqlTable("dashboardPreferences", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").references(() => users.id, { onDelete: "cascade" }).notNull().unique(),
+  visibleWidgets: text("visibleWidgets").notNull(), // JSON array of widget IDs
+  widgetOrder: text("widgetOrder").notNull(), // JSON array defining order
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;

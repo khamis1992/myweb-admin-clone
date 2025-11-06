@@ -26,6 +26,25 @@ export const appRouter = router({
     stats: protectedProcedure.query(async () => {
       return await db.getDashboardStats();
     }),
+    
+    getPreferences: protectedProcedure.query(async ({ ctx }) => {
+      const prefs = await db.getDashboardPreferences(ctx.user.id);
+      if (!prefs) return null;
+      return {
+        visibleWidgets: JSON.parse(prefs.visibleWidgets),
+        widgetOrder: JSON.parse(prefs.widgetOrder),
+      };
+    }),
+    
+    savePreferences: protectedProcedure
+      .input(z.object({
+        visibleWidgets: z.array(z.string()),
+        widgetOrder: z.array(z.string()),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        await db.saveDashboardPreferences(ctx.user.id, input.visibleWidgets, input.widgetOrder);
+        return { success: true };
+      }),
   }),
 
   // =====================================================

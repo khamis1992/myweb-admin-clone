@@ -6,7 +6,7 @@ import {
   tickets, ticketReplies, timesheets, documents, contracts, leads,
   subscriptions, kbArticles, roles, taxRates, items, ticketDepartments,
   ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
-  tags, settings, emailTemplates, notifications, activityLog,
+  tags, settings, emailTemplates, notifications, activityLog, dashboardPreferences,
   InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -495,4 +495,37 @@ export async function getDashboardStats() {
     totalInvoices: totalInvoices[0]?.count || 0,
     openTickets: openTickets[0]?.count || 0
   };
+}
+
+// =====================================================
+// DASHBOARD PREFERENCES
+// =====================================================
+
+export async function getDashboardPreferences(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(dashboardPreferences).where(eq(dashboardPreferences.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function saveDashboardPreferences(userId: number, visibleWidgets: string[], widgetOrder: string[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getDashboardPreferences(userId);
+  
+  if (existing) {
+    await db.update(dashboardPreferences)
+      .set({
+        visibleWidgets: JSON.stringify(visibleWidgets),
+        widgetOrder: JSON.stringify(widgetOrder),
+      })
+      .where(eq(dashboardPreferences.userId, userId));
+  } else {
+    await db.insert(dashboardPreferences).values({
+      userId,
+      visibleWidgets: JSON.stringify(visibleWidgets),
+      widgetOrder: JSON.stringify(widgetOrder),
+    });
+  }
 }
