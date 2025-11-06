@@ -522,6 +522,68 @@ export const appRouter = router({
   }),
 
   // =====================================================
+  // PAYMENT MANAGEMENT
+  // =====================================================
+  payments: router({
+    list: protectedProcedure.query(async () => {
+      const database = await getDb();
+      if (!database) return [];
+      const { payments } = await import("../drizzle/schema");
+      const result = await database.select().from(payments);
+      return result;
+    }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        invoiceId: z.number(),
+        amount: z.number(),
+        paymentDate: z.date(),
+        paymentMode: z.string(),
+        transactionId: z.string().optional(),
+        note: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { payments } = await import("../drizzle/schema");
+        const result = await database.insert(payments).values(input);
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
+  // =====================================================
+  // CREDIT NOTES MANAGEMENT
+  // =====================================================
+  creditNotes: router({
+    list: protectedProcedure.query(async () => {
+      const database = await getDb();
+      if (!database) return [];
+      const { creditNotes } = await import("../drizzle/schema");
+      const result = await database.select().from(creditNotes);
+      return result;
+    }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        number: z.string(),
+        customerId: z.number(),
+        invoiceId: z.number().optional(),
+        status: z.enum(["Open", "Closed", "Void"]).default("Open"),
+        date: z.date(),
+        subtotal: z.number().default(0),
+        total: z.number(),
+        clientNote: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { creditNotes } = await import("../drizzle/schema");
+        const result = await database.insert(creditNotes).values(input);
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
+  // =====================================================
   // ESTIMATE MANAGEMENT
   // =====================================================
   estimates: router({
