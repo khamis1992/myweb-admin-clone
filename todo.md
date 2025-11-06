@@ -102,3 +102,12 @@
 - [x] Add ability to delete presets
 - [x] Add ability to set a default preset
 - [x] Test switching between presets
+
+## Guided Tour Feature
+- [x] Install tour library (react-joyride or similar)
+- [x] Create tour steps for dashboard preset features
+- [x] Add tour trigger button in dashboard header
+- [x] Implement automatic tour on first visit
+- [x] Add user preference to track tour completion
+- [x] Add ability to restart tour
+- [x] Style tour tooltips to match app design

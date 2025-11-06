@@ -2,8 +2,9 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Edit2, Check } from "lucide-react";
+import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle } from "lucide-react";
 import { useState, useEffect } from "react";
+import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 import {
   Dialog,
   DialogContent,
@@ -93,6 +94,61 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
   },
 ];
 
+const tourSteps: Step[] = [
+  {
+    target: 'body',
+    content: (
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold">Welcome to Dashboard Presets!</h3>
+        <p>Let me show you how to customize your dashboard with multiple saved layouts.</p>
+      </div>
+    ),
+    placement: 'center',
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="new-preset-btn"]',
+    content: (
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold">Create New Presets</h3>
+        <p>Click here to save your current dashboard layout as a new preset. You can create multiple presets for different use cases like "Sales View" or "Operations Dashboard".</p>
+      </div>
+    ),
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="preset-selector"]',
+    content: (
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold">Switch Between Presets</h3>
+        <p>Use this dropdown to quickly switch between your saved presets. Each preset remembers which widgets are visible and their order.</p>
+      </div>
+    ),
+    disableBeacon: true,
+  },
+  {
+    target: '[data-tour="customize-btn"]',
+    content: (
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold">Customize Your Dashboard</h3>
+        <p>Click here to customize the current preset. You can select which widgets to display, reorder them by dragging, and manage your saved presets.</p>
+      </div>
+    ),
+    disableBeacon: true,
+  },
+  {
+    target: 'body',
+    content: (
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold">You're All Set!</h3>
+        <p>Start creating your custom dashboard layouts. You can restart this tour anytime by clicking the help icon.</p>
+      </div>
+    ),
+    placement: 'center',
+    disableBeacon: true,
+  },
+];
+
 function SortableWidgetItem({ id, children }: { id: string; children: React.ReactNode }) {
   const {
     attributes,
@@ -121,6 +177,7 @@ export default function Home() {
   const { data: stats, isLoading: statsLoading } = trpc.dashboard.stats.useQuery();
   const { data: presets, isLoading: presetsLoading } = trpc.dashboard.getPresets.useQuery();
   const { data: defaultPreset } = trpc.dashboard.getDefaultPreset.useQuery();
+  const { data: userPrefs } = trpc.preferences.get.useQuery();
   const utils = trpc.useUtils();
 
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
@@ -133,6 +190,7 @@ export default function Home() {
   const [widgetOrder, setWidgetOrder] = useState<string[]>(
     AVAILABLE_WIDGETS.map(w => w.id)
   );
+  const [runTour, setRunTour] = useState(false);
 
   const createPreset = trpc.dashboard.createPreset.useMutation({
     onSuccess: () => {
@@ -169,6 +227,23 @@ export default function Home() {
       toast.error("Failed to delete preset: " + error.message);
     },
   });
+
+  const setTourCompleted = trpc.preferences.setTourCompleted.useMutation({
+    onSuccess: () => {
+      utils.preferences.get.invalidate();
+    },
+  });
+
+  // Auto-start tour for new users
+  useEffect(() => {
+    if (userPrefs && !userPrefs.tourCompleted) {
+      // Small delay to ensure page is fully loaded
+      const timer = setTimeout(() => {
+        setRunTour(true);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [userPrefs]);
 
   // Load default preset or first preset on mount
   useEffect(() => {
@@ -259,6 +334,20 @@ export default function Home() {
     updatePreset.mutate({ id, isDefault: true });
   };
 
+  const handleJoyrideCallback = (data: CallBackProps) => {
+    const { status } = data;
+    const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
+
+    if (finishedStatuses.includes(status)) {
+      setRunTour(false);
+      setTourCompleted.mutate({ completed: true });
+    }
+  };
+
+  const handleStartTour = () => {
+    setRunTour(true);
+  };
+
   const orderedWidgets = widgetOrder
     .map(id => AVAILABLE_WIDGETS.find(w => w.id === id))
     .filter((w): w is WidgetConfig => w !== undefined && visibleWidgets.includes(w.id));
@@ -267,6 +356,36 @@ export default function Home() {
 
   return (
     <DashboardLayout>
+      <Joyride
+        steps={tourSteps}
+        run={runTour}
+        continuous
+        showProgress
+        showSkipButton
+        callback={handleJoyrideCallback}
+        styles={{
+          options: {
+            primaryColor: '#2563eb',
+            zIndex: 10000,
+          },
+          tooltip: {
+            borderRadius: '8px',
+          },
+          buttonNext: {
+            borderRadius: '6px',
+            padding: '8px 16px',
+          },
+          buttonBack: {
+            borderRadius: '6px',
+            padding: '8px 16px',
+            marginRight: '8px',
+          },
+          buttonSkip: {
+            color: '#6b7280',
+          },
+        }}
+      />
+      
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -276,25 +395,35 @@ export default function Home() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleStartTour}
+              title="Start guided tour"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </Button>
             {presets && presets.length > 0 && (
-              <Select value={currentPresetId?.toString() || ""} onValueChange={handleSwitchPreset}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Select preset" />
-                </SelectTrigger>
-                <SelectContent>
-                  {presets.map((preset) => (
-                    <SelectItem key={preset.id} value={preset.id.toString()}>
-                      {preset.name} {preset.isDefault && "(Default)"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div data-tour="preset-selector">
+                <Select value={currentPresetId?.toString() || ""} onValueChange={handleSwitchPreset}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Select preset" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {presets.map((preset) => (
+                      <SelectItem key={preset.id} value={preset.id.toString()}>
+                        {preset.name} {preset.isDefault && "(Default)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             )}
-            <Button variant="outline" onClick={() => setIsCustomizeOpen(true)}>
+            <Button variant="outline" onClick={() => setIsCustomizeOpen(true)} data-tour="customize-btn">
               <Settings2 className="mr-2 h-4 w-4" />
               Customize
             </Button>
-            <Button onClick={() => setIsCreatePresetOpen(true)}>
+            <Button onClick={() => setIsCreatePresetOpen(true)} data-tour="new-preset-btn">
               <Plus className="mr-2 h-4 w-4" />
               New Preset
             </Button>
@@ -448,6 +577,7 @@ export default function Home() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleSetDefault(preset.id)}
+                            title="Set as default"
                           >
                             <Check className="h-4 w-4" />
                           </Button>
@@ -456,6 +586,7 @@ export default function Home() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeletePreset(preset.id)}
+                          title="Delete preset"
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>

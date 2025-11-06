@@ -6,7 +6,7 @@ import {
   tickets, ticketReplies, timesheets, documents, contracts, leads,
   subscriptions, kbArticles, roles, taxRates, items, ticketDepartments,
   ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
-  tags, settings, emailTemplates, notifications, activityLog, dashboardPresets,
+  tags, settings, emailTemplates, notifications, activityLog, dashboardPresets, userPreferences,
   InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -574,4 +574,33 @@ export async function deleteDashboardPreset(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.delete(dashboardPresets).where(eq(dashboardPresets.id, id));
+}
+
+// =====================================================
+// USER PREFERENCES
+// =====================================================
+
+export async function getUserPreferences(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function setTourCompleted(userId: number, completed: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getUserPreferences(userId);
+  
+  if (existing) {
+    await db.update(userPreferences)
+      .set({ tourCompleted: completed })
+      .where(eq(userPreferences.userId, userId));
+  } else {
+    await db.insert(userPreferences).values({
+      userId,
+      tourCompleted: completed,
+    });
+  }
 }

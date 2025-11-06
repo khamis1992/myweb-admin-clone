@@ -20,6 +20,22 @@ export const appRouter = router({
   }),
 
   // =====================================================
+  // USER PREFERENCES
+  // =====================================================
+  preferences: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getUserPreferences(ctx.user.id);
+    }),
+    
+    setTourCompleted: protectedProcedure
+      .input(z.object({ completed: z.boolean() }))
+      .mutation(async ({ input, ctx }) => {
+        await db.setTourCompleted(ctx.user.id, input.completed);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
   // DASHBOARD
   // =====================================================
   dashboard: router({
