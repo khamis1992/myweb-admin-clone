@@ -1,6 +1,14 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, asc, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, staff, customers, customerContacts, projects, tasks,
+  invoices, invoiceItems, estimates, estimateItems, proposals, payments,
+  tickets, ticketReplies, timesheets, documents, contracts, leads,
+  subscriptions, kbArticles, roles, taxRates, items, ticketDepartments,
+  ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
+  tags, settings, emailTemplates, notifications, activityLog,
+  InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -17,6 +25,10 @@ export async function getDb() {
   }
   return _db;
 }
+
+// =====================================================
+// USER MANAGEMENT
+// =====================================================
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -89,4 +101,398 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// =====================================================
+// STAFF MANAGEMENT
+// =====================================================
+
+export async function getAllStaff() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(staff).orderBy(desc(staff.createdAt));
+}
+
+export async function getStaffById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(staff).where(eq(staff.id, id)).limit(1);
+  return result[0];
+}
+
+export async function createStaff(data: InsertStaff) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(staff).values(data);
+  return result;
+}
+
+export async function updateStaff(id: number, data: Partial<InsertStaff>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(staff).set(data).where(eq(staff.id, id));
+}
+
+export async function deleteStaff(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(staff).where(eq(staff.id, id));
+}
+
+// =====================================================
+// CUSTOMER MANAGEMENT
+// =====================================================
+
+export async function getAllCustomers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(customers).orderBy(desc(customers.createdAt));
+}
+
+export async function getCustomerById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(customers).where(eq(customers.id, id)).limit(1);
+  return result[0];
+}
+
+export async function createCustomer(data: InsertCustomer) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(customers).values(data);
+  return result;
+}
+
+export async function updateCustomer(id: number, data: Partial<InsertCustomer>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(customers).set(data).where(eq(customers.id, id));
+}
+
+export async function deleteCustomer(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(customers).where(eq(customers.id, id));
+}
+
+export async function getCustomerContacts(customerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(customerContacts).where(eq(customerContacts.customerId, customerId));
+}
+
+// =====================================================
+// PROJECT MANAGEMENT
+// =====================================================
+
+export async function getAllProjects() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(projects).orderBy(desc(projects.createdAt));
+}
+
+export async function getProjectById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
+  return result[0];
+}
+
+export async function createProject(data: InsertProject) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(projects).values(data);
+  return result;
+}
+
+export async function updateProject(id: number, data: Partial<InsertProject>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(projects).set(data).where(eq(projects.id, id));
+}
+
+export async function deleteProject(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(projects).where(eq(projects.id, id));
+}
+
+// =====================================================
+// TASK MANAGEMENT
+// =====================================================
+
+export async function getAllTasks() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(tasks).orderBy(desc(tasks.createdAt));
+}
+
+export async function getTaskById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(tasks).where(eq(tasks.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getTasksByProject(projectId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(tasks).where(eq(tasks.projectId, projectId));
+}
+
+export async function createTask(data: InsertTask) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(tasks).values(data);
+  return result;
+}
+
+export async function updateTask(id: number, data: Partial<InsertTask>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(tasks).set(data).where(eq(tasks.id, id));
+}
+
+export async function deleteTask(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(tasks).where(eq(tasks.id, id));
+}
+
+// =====================================================
+// INVOICE MANAGEMENT
+// =====================================================
+
+export async function getAllInvoices() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+}
+
+export async function getInvoiceById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getInvoiceItems(invoiceId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(invoiceItems).where(eq(invoiceItems.invoiceId, invoiceId));
+}
+
+export async function createInvoice(data: InsertInvoice) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(invoices).values(data);
+  return result;
+}
+
+export async function updateInvoice(id: number, data: Partial<InsertInvoice>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(invoices).set(data).where(eq(invoices.id, id));
+}
+
+export async function deleteInvoice(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(invoices).where(eq(invoices.id, id));
+}
+
+// =====================================================
+// ESTIMATE MANAGEMENT
+// =====================================================
+
+export async function getAllEstimates() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(estimates).orderBy(desc(estimates.createdAt));
+}
+
+export async function getEstimateById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(estimates).where(eq(estimates.id, id)).limit(1);
+  return result[0];
+}
+
+// =====================================================
+// PROPOSAL MANAGEMENT
+// =====================================================
+
+export async function getAllProposals() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(proposals).orderBy(desc(proposals.createdAt));
+}
+
+export async function getProposalById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(proposals).where(eq(proposals.id, id)).limit(1);
+  return result[0];
+}
+
+// =====================================================
+// TICKET MANAGEMENT
+// =====================================================
+
+export async function getAllTickets() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(tickets).orderBy(desc(tickets.createdAt));
+}
+
+export async function getTicketById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(tickets).where(eq(tickets.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getTicketReplies(ticketId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(ticketReplies).where(eq(ticketReplies.ticketId, ticketId)).orderBy(asc(ticketReplies.createdAt));
+}
+
+export async function createTicket(data: InsertTicket) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(tickets).values(data);
+  return result;
+}
+
+export async function updateTicket(id: number, data: Partial<InsertTicket>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(tickets).set(data).where(eq(tickets.id, id));
+}
+
+// =====================================================
+// TIMESHEET MANAGEMENT
+// =====================================================
+
+export async function getAllTimesheets() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(timesheets).orderBy(desc(timesheets.createdAt));
+}
+
+export async function getTimesheetsByStaff(staffId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(timesheets).where(eq(timesheets.staffId, staffId));
+}
+
+// =====================================================
+// LEAD MANAGEMENT
+// =====================================================
+
+export async function getAllLeads() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(leads).orderBy(desc(leads.createdAt));
+}
+
+export async function getLeadById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(leads).where(eq(leads.id, id)).limit(1);
+  return result[0];
+}
+
+// =====================================================
+// KNOWLEDGE BASE
+// =====================================================
+
+export async function getAllArticles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(kbArticles).orderBy(desc(kbArticles.createdAt));
+}
+
+export async function getArticleBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(kbArticles).where(eq(kbArticles.slug, slug)).limit(1);
+  return result[0];
+}
+
+// =====================================================
+// SETTINGS & CONFIGURATION
+// =====================================================
+
+export async function getAllSettings() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(settings);
+}
+
+export async function getSettingByKey(key: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
+  return result[0];
+}
+
+export async function getAllRoles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(roles);
+}
+
+export async function getAllTaxRates() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(taxRates);
+}
+
+export async function getAllItems() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(items).orderBy(desc(items.createdAt));
+}
+
+export async function getTicketDepartments() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(ticketDepartments);
+}
+
+export async function getTicketServices() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(ticketServices);
+}
+
+// =====================================================
+// DASHBOARD STATISTICS
+// =====================================================
+
+export async function getDashboardStats() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const [
+    totalCustomers,
+    totalProjects,
+    totalTasks,
+    totalInvoices,
+    openTickets
+  ] = await Promise.all([
+    db.select({ count: sql<number>`count(*)` }).from(customers),
+    db.select({ count: sql<number>`count(*)` }).from(projects),
+    db.select({ count: sql<number>`count(*)` }).from(tasks),
+    db.select({ count: sql<number>`count(*)` }).from(invoices),
+    db.select({ count: sql<number>`count(*)` }).from(tickets).where(eq(tickets.status, "Open"))
+  ]);
+
+  return {
+    totalCustomers: totalCustomers[0]?.count || 0,
+    totalProjects: totalProjects[0]?.count || 0,
+    totalTasks: totalTasks[0]?.count || 0,
+    totalInvoices: totalInvoices[0]?.count || 0,
+    openTickets: openTickets[0]?.count || 0
+  };
+}

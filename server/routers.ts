@@ -1,11 +1,13 @@
+import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import * as db from "./db";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
+  
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -17,12 +19,508 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // =====================================================
+  // DASHBOARD
+  // =====================================================
+  dashboard: router({
+    stats: protectedProcedure.query(async () => {
+      return await db.getDashboardStats();
+    }),
+  }),
+
+  // =====================================================
+  // STAFF MANAGEMENT
+  // =====================================================
+  staff: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllStaff();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getStaffById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        firstName: z.string(),
+        lastName: z.string(),
+        email: z.string().email(),
+        phone: z.string().optional(),
+        position: z.string().optional(),
+        department: z.string().optional(),
+        active: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createStaff(input);
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        email: z.string().email().optional(),
+        phone: z.string().optional(),
+        position: z.string().optional(),
+        department: z.string().optional(),
+        active: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateStaff(id, data);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteStaff(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
+  // CUSTOMER MANAGEMENT
+  // =====================================================
+  customers: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllCustomers();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getCustomerById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        company: z.string(),
+        vatNumber: z.string().optional(),
+        phone: z.string().optional(),
+        website: z.string().optional(),
+        address: z.string().optional(),
+        city: z.string().optional(),
+        state: z.string().optional(),
+        zipCode: z.string().optional(),
+        country: z.string().optional(),
+        active: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createCustomer(input);
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        company: z.string().optional(),
+        vatNumber: z.string().optional(),
+        phone: z.string().optional(),
+        website: z.string().optional(),
+        address: z.string().optional(),
+        city: z.string().optional(),
+        state: z.string().optional(),
+        zipCode: z.string().optional(),
+        country: z.string().optional(),
+        active: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateCustomer(id, data);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteCustomer(input.id);
+        return { success: true };
+      }),
+    
+    getContacts: protectedProcedure
+      .input(z.object({ customerId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getCustomerContacts(input.customerId);
+      }),
+  }),
+
+  // =====================================================
+  // PROJECT MANAGEMENT
+  // =====================================================
+  projects: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllProjects();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getProjectById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        description: z.string().optional(),
+        customerId: z.number().optional(),
+        status: z.enum(["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).optional(),
+        startDate: z.string().optional(),
+        deadline: z.string().optional(),
+        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).optional(),
+        totalRate: z.number().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const { startDate, deadline, ...data } = input;
+        return await db.createProject({
+          ...data,
+          ...(startDate && { startDate: new Date(startDate) }),
+          ...(deadline && { deadline: new Date(deadline) }),
+          createdBy: ctx.user?.id,
+        });
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        customerId: z.number().optional(),
+        status: z.enum(["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).optional(),
+        startDate: z.string().optional(),
+        deadline: z.string().optional(),
+        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).optional(),
+        totalRate: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, startDate, deadline, ...data } = input;
+        await db.updateProject(id, {
+          ...data,
+          ...(startDate && { startDate: new Date(startDate) }),
+          ...(deadline && { deadline: new Date(deadline) }),
+        });
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteProject(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
+  // TASK MANAGEMENT
+  // =====================================================
+  tasks: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllTasks();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTaskById(input.id);
+      }),
+    
+    getByProject: protectedProcedure
+      .input(z.object({ projectId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTasksByProject(input.projectId);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        description: z.string().optional(),
+        projectId: z.number().optional(),
+        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+        startDate: z.string().optional(),
+        dueDate: z.string().optional(),
+        assignedTo: z.number().optional(),
+        billable: z.boolean().optional(),
+        hourlyRate: z.number().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const { startDate, dueDate, ...data } = input;
+        return await db.createTask({
+          ...data,
+          ...(startDate && { startDate: new Date(startDate) }),
+          ...(dueDate && { dueDate: new Date(dueDate) }),
+          createdBy: ctx.user?.id,
+        });
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        projectId: z.number().optional(),
+        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+        startDate: z.string().optional(),
+        dueDate: z.string().optional(),
+        assignedTo: z.number().optional(),
+        billable: z.boolean().optional(),
+        hourlyRate: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, startDate, dueDate, ...data } = input;
+        await db.updateTask(id, {
+          ...data,
+          ...(startDate && { startDate: new Date(startDate) }),
+          ...(dueDate && { dueDate: new Date(dueDate) }),
+        });
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteTask(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
+  // INVOICE MANAGEMENT
+  // =====================================================
+  invoices: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllInvoices();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getInvoiceById(input.id);
+      }),
+    
+    getItems: protectedProcedure
+      .input(z.object({ invoiceId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getInvoiceItems(input.invoiceId);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        number: z.string(),
+        customerId: z.number(),
+        projectId: z.number().optional(),
+        status: z.enum(["Draft", "Not Sent", "Sent", "Unpaid", "Partially Paid", "Paid", "Overdue", "Cancelled"]).optional(),
+        date: z.string(),
+        dueDate: z.string(),
+        subtotal: z.number().optional(),
+        total: z.number().optional(),
+        currency: z.string().optional(),
+        terms: z.string().optional(),
+        clientNote: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        return await db.createInvoice({
+          ...input,
+          date: new Date(input.date),
+          dueDate: new Date(input.dueDate),
+          createdBy: ctx.user?.id,
+        });
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["Draft", "Not Sent", "Sent", "Unpaid", "Partially Paid", "Paid", "Overdue", "Cancelled"]).optional(),
+        subtotal: z.number().optional(),
+        total: z.number().optional(),
+        terms: z.string().optional(),
+        clientNote: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateInvoice(id, data);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteInvoice(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
+  // ESTIMATE MANAGEMENT
+  // =====================================================
+  estimates: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllEstimates();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getEstimateById(input.id);
+      }),
+  }),
+
+  // =====================================================
+  // PROPOSAL MANAGEMENT
+  // =====================================================
+  proposals: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllProposals();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getProposalById(input.id);
+      }),
+  }),
+
+  // =====================================================
+  // TICKET MANAGEMENT
+  // =====================================================
+  tickets: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllTickets();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTicketById(input.id);
+      }),
+    
+    getReplies: protectedProcedure
+      .input(z.object({ ticketId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTicketReplies(input.ticketId);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        ticketNumber: z.string(),
+        subject: z.string(),
+        customerId: z.number().optional(),
+        departmentId: z.number(),
+        status: z.enum(["Open", "In Progress", "Answered", "On Hold", "Closed"]).optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        return await db.createTicket({
+          ...input,
+          createdBy: ctx.user?.id,
+        });
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["Open", "In Progress", "Answered", "On Hold", "Closed"]).optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+        assignedTo: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateTicket(id, data);
+        return { success: true };
+      }),
+  }),
+
+  // =====================================================
+  // TIMESHEET MANAGEMENT
+  // =====================================================
+  timesheets: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllTimesheets();
+    }),
+    
+    getByStaff: protectedProcedure
+      .input(z.object({ staffId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getTimesheetsByStaff(input.staffId);
+      }),
+  }),
+
+  // =====================================================
+  // LEAD MANAGEMENT
+  // =====================================================
+  leads: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllLeads();
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getLeadById(input.id);
+      }),
+  }),
+
+  // =====================================================
+  // KNOWLEDGE BASE
+  // =====================================================
+  kb: router({
+    articles: protectedProcedure.query(async () => {
+      return await db.getAllArticles();
+    }),
+    
+    getBySlug: protectedProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getArticleBySlug(input.slug);
+      }),
+  }),
+
+  // =====================================================
+  // SETTINGS & CONFIGURATION
+  // =====================================================
+  settings: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllSettings();
+    }),
+    
+    getByKey: protectedProcedure
+      .input(z.object({ key: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getSettingByKey(input.key);
+      }),
+  }),
+
+  roles: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllRoles();
+    }),
+  }),
+
+  taxRates: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllTaxRates();
+    }),
+  }),
+
+  items: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getAllItems();
+    }),
+  }),
+
+  ticketDepartments: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getTicketDepartments();
+    }),
+  }),
+
+  ticketServices: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getTicketServices();
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

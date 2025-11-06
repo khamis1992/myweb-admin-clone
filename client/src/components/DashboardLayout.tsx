@@ -27,9 +27,29 @@ import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
+import {
+  CheckSquare, Briefcase, Calculator, TrendingUp, Headphones,
+  Clock, FileText, FileSignature, UserPlus, Repeat, BookOpen, Settings,
+  Receipt, CreditCard, StickyNote, Package, UserCheck, Calendar,
+  FolderOpen, DollarSign
+} from "lucide-react";
+
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: LayoutDashboard, label: "Dashboard", path: "/" },
+  { icon: CheckSquare, label: "Tasks", path: "/tasks" },
+  { icon: Briefcase, label: "Projects", path: "/projects" },
+  { icon: Calculator, label: "Accounting", path: "/accounting" },
+  { icon: TrendingUp, label: "Sales", path: "/sales" },
+  { icon: Users, label: "Customers", path: "/customers" },
+  { icon: UserPlus, label: "Leads", path: "/leads" },
+  { icon: Headphones, label: "Support", path: "/support" },
+  { icon: Clock, label: "Timesheets", path: "/timesheets" },
+  { icon: UserCheck, label: "HR Records", path: "/hr" },
+  { icon: FolderOpen, label: "Documents", path: "/documents" },
+  { icon: FileSignature, label: "Contracts", path: "/contracts" },
+  { icon: Repeat, label: "Subscriptions", path: "/subscriptions" },
+  { icon: BookOpen, label: "Knowledge Base", path: "/knowledge-base" },
+  { icon: Settings, label: "Setup", path: "/setup" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
