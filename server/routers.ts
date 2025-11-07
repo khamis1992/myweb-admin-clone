@@ -9,6 +9,19 @@ import { notifications } from "../drizzle/schema";
 import { eq, and, desc, or, sql } from "drizzle-orm";
 
 export const appRouter = router({
+  // Global Search
+  globalSearch: router({
+    search: protectedProcedure
+      .input(z.object({
+        query: z.string(),
+        limit: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        const { globalSearch } = await import("./globalSearch");
+        return await globalSearch(input.query, input.limit);
+      }),
+  }),
+
   notifications: router({
     list: protectedProcedure.query(async ({ ctx }) => {
       const db = await getDb();

@@ -280,3 +280,16 @@
 - [x] Add audit logging to User Role assignment (staffRoles CREATE)
 - [x] Add audit logging to User Role removal (staffRoles DELETE)
 - [ ] Test complete RBAC audit trail integration (ready for testing)
+
+
+## New Feature: Global Search System
+- [x] Design global search backend with multi-module querying
+- [x] Create search router with tRPC for unified search
+- [x] Implement search across 13 modules (customers, projects, tasks, invoices, estimates, proposals, staff, tickets, leads, documents, contracts, knowledge base, expenses)
+- [x] Create GlobalSearch UI component with instant results
+- [x] Add keyboard shortcut (Cmd/Ctrl + K) for quick access
+- [x] Implement search result grouping by module
+- [x] Add search result navigation with keyboard arrows (↑↓ + Enter)
+- [x] Integrate search into DashboardLayout sidebar footer and mobile header
+- [x] Add keyboard shortcuts hint in UI
+- [x] Test global search across all modules
