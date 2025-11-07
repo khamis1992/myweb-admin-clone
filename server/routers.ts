@@ -405,11 +405,15 @@ export const appRouter = router({
         name: z.string().optional(),
         description: z.string().optional(),
         customerId: z.number().optional(),
+        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).optional(),
         status: z.enum(["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).optional(),
+        totalRate: z.number().optional(),
+        ratePerHour: z.number().optional(),
+        estimatedHours: z.number().optional(),
         startDate: z.string().optional(),
         deadline: z.string().optional(),
-        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).optional(),
-        totalRate: z.number().optional(),
+        tags: z.string().optional(),
+        sendCreatedEmail: z.boolean().optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, startDate, deadline, ...data } = input;
@@ -495,14 +499,18 @@ export const appRouter = router({
         id: z.number(),
         name: z.string().optional(),
         description: z.string().optional(),
+        relatedTo: z.string().optional(),
+        relatedId: z.number().optional(),
         projectId: z.number().optional(),
-        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
-        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+        hourlyRate: z.number().optional(),
         startDate: z.string().optional(),
         dueDate: z.string().optional(),
-        assignedTo: z.number().optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
+        repeatEvery: z.string().optional(),
+        tags: z.string().optional(),
         billable: z.boolean().optional(),
-        hourlyRate: z.number().optional(),
+        isPublic: z.boolean().optional(),
+        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, startDate, dueDate, ...data } = input;

@@ -309,3 +309,13 @@
 - [x] Update Leave Requests form (6 fields) - COMPLETE (existing form has all fields)
 - [x] All core module forms updated and functional
 - [ ] Final testing of all updated forms
+
+
+## tRPC Router Updates for Enhanced Forms
+- [x] Update Tasks router - add create mutation with all 15 fields
+- [x] Update Tasks router - add update mutation with all 15 fields
+- [x] Update Projects router - add create mutation with all 13 fields
+- [x] Update Projects router - add update mutation with all 13 fields
+- [x] Update db.ts - createTask and updateTask functions already exist
+- [x] Update db.ts - createProject and updateProject functions already exist
+- [x] All mutations ready for testing
