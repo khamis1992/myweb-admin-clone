@@ -662,3 +662,23 @@ export async function getLeaveTypes() {
   if (!db) return [];
   return await db.select().from(leaveTypes);
 }
+
+// =====================================================
+// DOCUMENT MANAGEMENT
+// =====================================================
+
+export async function getDocuments() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(documents).orderBy(desc(documents.createdAt));
+}
+
+// =====================================================
+// CONTRACT MANAGEMENT
+// =====================================================
+
+export async function getContracts() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(contracts).orderBy(desc(contracts.createdAt));
+}

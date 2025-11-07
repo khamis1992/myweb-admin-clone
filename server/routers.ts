@@ -951,6 +951,81 @@ export const appRouter = router({
     }),
   }),
 
+  // =====================================================
+  // DOCUMENT MANAGEMENT
+  // =====================================================
+  documents: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getDocuments();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        description: z.string().optional(),
+        category: z.string().optional(),
+        relatedTo: z.string().optional(),
+        relatedId: z.number().optional(),
+        fileUrl: z.string(),
+        fileName: z.string(),
+        fileSize: z.number().optional(),
+        visibility: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { documents } = await import("../drizzle/schema");
+        // Map to schema fields
+        const values: any = {
+          name: input.title,
+          filePath: input.fileUrl,
+          fileSize: input.fileSize,
+          fileType: input.fileName.split('.').pop(),
+        };
+        
+        // Handle related entities
+        if (input.relatedTo === 'customer' && input.relatedId) {
+          values.customerId = input.relatedId;
+        } else if (input.relatedTo === 'project' && input.relatedId) {
+          values.projectId = input.relatedId;
+        }
+        
+        const result = await database.insert(documents).values(values);
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
+  // =====================================================
+  // CONTRACT MANAGEMENT
+  // =====================================================
+  contracts: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getContracts();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        subject: z.string(),
+        customerId: z.number(),
+        contractValue: z.string(),
+        startDate: z.date(),
+        endDate: z.date().optional(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { contracts } = await import("../drizzle/schema");
+        const result = await database.insert(contracts).values({
+          subject: input.subject,
+          customerId: input.customerId,
+          contractValue: Math.round(parseFloat(input.contractValue) * 100), // Store as cents
+          startDate: input.startDate,
+          endDate: input.endDate,
+          description: input.description,
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
 
 });
 

@@ -201,8 +201,8 @@
 - [x] Leave requests - create, approve, calendar view, balance tracking
 
 ### Phase 4: Document Management
-- [ ] Documents module - upload, organize, share, permissions
-- [ ] Contracts module - create, manage, e-signatures, renewals
+- [x] Documents module - upload, organize, share, permissions
+- [x] Contracts module - create, manage, e-signatures, renewals
 
 ### Phase 5: Knowledge & Configuration
 - [ ] Knowledge Base module - articles, categories, search, public/private
