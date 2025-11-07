@@ -417,23 +417,41 @@ export const appRouter = router({
       .input(z.object({
         name: z.string(),
         description: z.string().optional(),
+        relatedTo: z.string().optional(),
+        relatedId: z.number().optional(),
         projectId: z.number().optional(),
-        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
-        priority: z.enum(["Low", "Medium", "High", "Urgent"]).optional(),
-        startDate: z.string().optional(),
-        dueDate: z.string().optional(),
-        assignedTo: z.number().optional(),
-        billable: z.boolean().optional(),
         hourlyRate: z.number().optional(),
+        startDate: z.string(),
+        dueDate: z.string().optional(),
+        priority: z.enum(["Low", "Medium", "High", "Urgent"]).default("Medium"),
+        repeatEvery: z.string().optional(),
+        assignedTo: z.array(z.number()).optional(),
+        followers: z.array(z.number()).optional(),
+        tags: z.string().optional(),
+        billable: z.boolean().optional(),
+        isPublic: z.boolean().optional(),
+        status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).default("Not Started"),
       }))
       .mutation(async ({ input, ctx }) => {
-        const { startDate, dueDate, ...data } = input;
-        return await db.createTask({
+        const { startDate, dueDate, assignedTo, followers, ...data } = input;
+        const taskId = await db.createTask({
           ...data,
-          ...(startDate && { startDate: new Date(startDate) }),
+          startDate: new Date(startDate),
           ...(dueDate && { dueDate: new Date(dueDate) }),
           createdBy: ctx.user?.id,
         });
+        
+        // Handle assignees
+        if (assignedTo && assignedTo.length > 0) {
+          // TODO: Insert into taskAssignees table
+        }
+        
+        // Handle followers
+        if (followers && followers.length > 0) {
+          // TODO: Insert into taskFollowers table
+        }
+        
+        return taskId;
       }),
     
     update: protectedProcedure

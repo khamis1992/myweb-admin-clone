@@ -125,20 +125,31 @@ export const tasks = mysqlTable("tasks", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
+  relatedTo: varchar("relatedTo", { length: 50 }), // Project, Invoice, Customer, Estimate, Contract, Ticket, Expense, Lead, Proposal
+  relatedId: int("relatedId"), // ID of related item
   projectId: int("projectId").references(() => projects.id, { onDelete: "set null" }),
-  status: mysqlEnum("status", ["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).default("Not Started"),
-  priority: mysqlEnum("priority", ["Low", "Medium", "High", "Urgent"]).default("Medium"),
-  startDate: date("startDate"),
+  hourlyRate: int("hourlyRate"), // in cents
+  startDate: date("startDate").notNull(),
   dueDate: date("dueDate"),
-  assignedTo: int("assignedTo").references(() => staff.id),
-  createdBy: int("createdBy").references(() => staff.id),
+  priority: mysqlEnum("priority", ["Low", "Medium", "High", "Urgent"]).default("Medium").notNull(),
+  repeatEvery: varchar("repeatEvery", { length: 50 }), // None, 1 Week, 2 Weeks, 1 Month, etc.
+  tags: text("tags"), // JSON array
   billable: boolean("billable").default(false),
-  hourlyRate: int("hourlyRate"),
+  isPublic: boolean("isPublic").default(false),
+  status: mysqlEnum("status", ["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).default("Not Started").notNull(),
+  createdBy: int("createdBy").references(() => staff.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
 export const taskAssignees = mysqlTable("taskAssignees", {
+  id: int("id").autoincrement().primaryKey(),
+  taskId: int("taskId").references(() => tasks.id, { onDelete: "cascade" }).notNull(),
+  staffId: int("staffId").references(() => staff.id, { onDelete: "cascade" }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const taskFollowers = mysqlTable("taskFollowers", {
   id: int("id").autoincrement().primaryKey(),
   taskId: int("taskId").references(() => tasks.id, { onDelete: "cascade" }).notNull(),
   staffId: int("staffId").references(() => staff.id, { onDelete: "cascade" }).notNull(),
