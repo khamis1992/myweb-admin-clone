@@ -667,7 +667,14 @@ export default function Invoices() {
                           className="cursor-pointer"
                         />
                       </TableCell>
-                      <TableCell className="font-medium">{invoice.number}</TableCell>
+                      <TableCell className="font-medium">
+                        <button
+                          onClick={() => window.location.href = `/invoices/${invoice.id}`}
+                          className="text-primary hover:underline cursor-pointer"
+                        >
+                          {invoice.number}
+                        </button>
+                      </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-medium">{invoice.customerName || 'N/A'}</span>

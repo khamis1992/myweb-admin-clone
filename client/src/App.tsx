@@ -11,6 +11,7 @@ import Projects from "./pages/Projects";
 import Customers from "./pages/Customers";
 import CustomerGroups from "./pages/CustomerGroups";
 import Invoices from "./pages/Invoices";
+import InvoiceDetail from "./pages/InvoiceDetail";
 import Tickets from "./pages/Tickets";
 import Leads from "./pages/Leads";
 import Estimates from "./pages/Estimates";
@@ -63,6 +64,7 @@ function Router() {
       </Route>
       <Route path={"/customer-groups"} component={CustomerGroups} />
       <Route path={"/invoices"} component={Invoices} />
+      <Route path="/invoices/:id" component={InvoiceDetail} />
       <Route path="/tickets">
         <ProtectedRoute module="tickets"><Tickets /></ProtectedRoute>
       </Route>      <Route path="/leads">
