@@ -770,3 +770,19 @@ export async function deleteDashboardPreset(id: number) {
   if (!db) throw new Error("Database not available");
   await db.delete(dashboardPresets).where(eq(dashboardPresets.id, id));
 }
+
+// =====================================================
+// ROLES & PERMISSIONS
+// =====================================================
+
+export async function getRoles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(roles).orderBy(roles.createdAt);
+}
+
+export async function getUserRoles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(staffRoles).orderBy(staffRoles.assignedAt);
+}

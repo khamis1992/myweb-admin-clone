@@ -1,4 +1,5 @@
 import { useParams, useLocation } from "wouter";
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, Edit, Send, Download, DollarSign, Trash2, Printer } from "lucide-react";
 import { toast } from "sonner";
+import { RecordPaymentDialog } from "@/components/RecordPaymentDialog";
+import { SendInvoiceDialog } from "@/components/SendInvoiceDialog";
 
 export default function InvoiceDetail() {
   const { id } = useParams();
@@ -14,6 +17,11 @@ export default function InvoiceDetail() {
   const invoiceId = parseInt(id || "0");
 
   const { data: invoice, isLoading } = trpc.invoices.getById.useQuery({ id: invoiceId });
+  const [recordPaymentOpen, setRecordPaymentOpen] = useState(false);
+  const [sendEmailOpen, setSendEmailOpen] = useState(false);
+  
+  const { data: paymentsData = [] } = trpc.payments.getByInvoice.useQuery({ invoiceId });
+  
   const deleteInvoice = trpc.invoices.delete.useMutation({
     onSuccess: () => {
       toast.success("Invoice deleted successfully");
@@ -37,15 +45,43 @@ export default function InvoiceDetail() {
   };
 
   const handleSendEmail = () => {
-    toast.success("Invoice sent via email");
+    setSendEmailOpen(true);
   };
 
+  const generatePDF = trpc.invoices.generatePDF.useMutation({
+    onSuccess: (data) => {
+      // Convert base64 to blob and download
+      const byteCharacters = atob(data.pdf);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = data.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success("PDF downloaded successfully");
+    },
+    onError: (error) => {
+      toast.error("Failed to generate PDF: " + error.message);
+    },
+  });
+
   const handleDownloadPDF = () => {
-    toast.info("PDF download - Feature coming soon");
+    generatePDF.mutate({ id: invoiceId });
   };
 
   const handleRecordPayment = () => {
-    toast.info("Record payment - Feature coming soon");
+    setRecordPaymentOpen(true);
   };
 
   const handlePrint = () => {
@@ -254,16 +290,45 @@ export default function InvoiceDetail() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground">
-                    No payments recorded yet
-                  </TableCell>
-                </TableRow>
+                {paymentsData.length > 0 ? (
+                  paymentsData.map((payment: any) => (
+                    <TableRow key={payment.id}>
+                      <TableCell>{formatDate(payment.paymentDate)}</TableCell>
+                      <TableCell>{formatCurrency(payment.amount)}</TableCell>
+                      <TableCell>{payment.paymentMode || "-"}</TableCell>
+                      <TableCell>{payment.transactionId || "-"}</TableCell>
+                      <TableCell>{payment.note || "-"}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                      No payments recorded yet
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
       </div>
+
+      <RecordPaymentDialog
+        open={recordPaymentOpen}
+        onOpenChange={setRecordPaymentOpen}
+        invoiceId={invoiceId}
+        invoiceNumber={invoice.number}
+        invoiceTotal={invoice.total || 0}
+        amountPaid={paymentsData.reduce((sum: number, p: any) => sum + (p.amount || 0), 0)}
+      />
+
+      <SendInvoiceDialog
+        open={sendEmailOpen}
+        onOpenChange={setSendEmailOpen}
+        invoiceId={invoiceId}
+        invoiceNumber={invoice.number}
+        customerEmail={invoice.customer?.email}
+      />
     </DashboardLayout>
   );
 }

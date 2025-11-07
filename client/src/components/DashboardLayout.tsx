@@ -35,7 +35,7 @@ import {
   CheckSquare, Briefcase, Calculator, TrendingUp, Headphones,
   Clock, FileText, FileSignature, UserPlus, Repeat, BookOpen, Settings,
   Receipt, CreditCard, StickyNote, Package, UserCheck, Calendar,
-  FolderOpen, DollarSign, Shield, Search
+  FolderOpen, DollarSign, Shield, Search, RefreshCw
 } from "lucide-react";
 
 const menuItems = [
@@ -50,6 +50,7 @@ const menuItems = [
     module: null,
     children: [
       { icon: Receipt, label: "Invoices", path: "/invoices", module: null },
+      { icon: RefreshCw, label: "Recurring Invoices", path: "/recurring-invoices", module: null },
       { icon: FileText, label: "Estimates", path: "/estimates", module: null },
       { icon: FileSignature, label: "Proposals", path: "/proposals", module: null },
       { icon: CreditCard, label: "Payments", path: "/payments", module: null },

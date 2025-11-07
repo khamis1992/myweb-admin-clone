@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { processRecurringInvoices, generateNextRecurringInvoice } from "./recurring";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { getDb } from "./db";
@@ -241,6 +242,30 @@ export const appRouter = router({
   customers: router({
     list: protectedProcedure.query(async () => {
       return await db.getAllCustomers();
+    }),
+    
+    stats: protectedProcedure.query(async () => {
+      const customers = await db.getAllCustomers();
+      const total = customers.length;
+      const active = customers.filter(c => c.active !== false).length;
+      const inactive = customers.filter(c => c.active === false).length;
+      
+      // Calculate VIP customers (customers with high transaction volume)
+      // For now, use a simple heuristic - customers with groups containing 'VIP' or 'Premium'
+      const vip = customers.filter(c => {
+        const groups = c.groups ? JSON.parse(c.groups as string) : [];
+        return groups.some((g: string) => g.toLowerCase().includes('vip') || g.toLowerCase().includes('premium'));
+      }).length;
+      
+      return {
+        total,
+        active,
+        inactive,
+        vip,
+        activePercentage: total > 0 ? (active / total) * 100 : 0,
+        inactivePercentage: total > 0 ? (inactive / total) * 100 : 0,
+        vipPercentage: total > 0 ? (vip / total) * 100 : 0,
+      };
     }),
     
     getById: protectedProcedure
@@ -619,6 +644,89 @@ export const appRouter = router({
         await db.deleteInvoice(input.id);
         return { success: true };
       }),
+    
+    processRecurring: protectedProcedure
+      .mutation(async () => {
+        return await processRecurringInvoices();
+      }),
+    generateNext: protectedProcedure
+      .input(z.object({ invoiceId: z.number() }))
+      .mutation(async ({ input }) => {
+        return await generateNextRecurringInvoice(input.invoiceId);
+      }),
+    sendEmail: protectedProcedure
+      .input(z.object({
+        invoiceId: z.number(),
+        to: z.string().email(),
+        cc: z.array(z.string().email()).optional(),
+        subject: z.string(),
+        message: z.string(),
+        attachPDF: z.boolean().default(true),
+      }))
+      .mutation(async ({ input }) => {
+        // TODO: Implement actual email sending logic
+        // For now, just log and return success
+        console.log("Sending invoice email:", input);
+        
+        // In production, you would:
+        // 1. Get invoice data
+        // 2. Generate PDF if attachPDF is true
+        // 3. Send email using email service (SendGrid, AWS SES, etc.)
+        // 4. Log email sent event in database
+        
+        return { success: true, message: "Email sent successfully (simulated)" };
+      }),
+    
+    generatePDF: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        const { generateInvoicePDF } = await import("./pdfGenerator");
+        
+        // Get invoice data
+        const invoice = await db.getInvoiceById(input.id);
+        if (!invoice) throw new Error("Invoice not found");
+        
+        // Get customer data
+        const customer = await db.getCustomerById(invoice.customerId);
+        
+        // Get line items
+        const lineItems = await db.getInvoiceItems(input.id);
+        
+        // Prepare data for PDF
+        const pdfData = {
+          number: invoice.number || "",
+          date: invoice.date?.toString() || new Date().toISOString(),
+          dueDate: invoice.dueDate?.toString(),
+          status: invoice.status || "Draft",
+          customerName: customer?.company || "Unknown Customer",
+          customerEmail: customer?.email,
+          customerAddress: customer?.address,
+          subtotal: invoice.subtotal || 0,
+          totalTax: invoice.totalTax || 0,
+          discountTotal: invoice.discountTotal,
+          adjustment: invoice.adjustment,
+          total: invoice.total || 0,
+          lineItems: lineItems.map(item => ({
+            description: item.description || "",
+            quantity: item.quantity || 0,
+            rate: item.rate || 0,
+            amount: item.amount || 0,
+          })),
+          clientNote: invoice.clientNote,
+          terms: invoice.terms,
+          currency: invoice.currency,
+        };
+        
+        // Generate PDF
+        const pdfBuffer = generateInvoicePDF(pdfData);
+        
+        // Return base64 encoded PDF
+        return {
+          success: true,
+          pdf: pdfBuffer.toString('base64'),
+          filename: `Invoice-${invoice.number}.pdf`,
+        };
+      }),
   }),
 
   // =====================================================
@@ -633,11 +741,22 @@ export const appRouter = router({
       return result;
     }),
     
+    getByInvoice: protectedProcedure
+      .input(z.object({ invoiceId: z.number() }))
+      .query(async ({ input }) => {
+        const database = await getDb();
+        if (!database) return [];
+        const { payments } = await import("../drizzle/schema");
+        const { eq } = await import("drizzle-orm");
+        const result = await database.select().from(payments).where(eq(payments.invoiceId, input.invoiceId));
+        return result;
+      }),
+    
     create: protectedProcedure
       .input(z.object({
         invoiceId: z.number(),
         amount: z.number(),
-        paymentDate: z.date(),
+        paymentDate: z.string(),
         paymentMode: z.string(),
         transactionId: z.string().optional(),
         note: z.string().optional(),
@@ -645,8 +764,36 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
-        const { payments } = await import("../drizzle/schema");
+        const { payments, invoices } = await import("../drizzle/schema");
+        const { eq, sql } = await import("drizzle-orm");
+        
+        // Insert payment
         const result = await database.insert(payments).values(input);
+        
+        // Get invoice and calculate total paid
+        const invoice = await database.select().from(invoices).where(eq(invoices.id, input.invoiceId)).limit(1);
+        if (invoice.length === 0) throw new Error("Invoice not found");
+        
+        const totalPaid = await database
+          .select({ total: sql<number>`COALESCE(SUM(${payments.amount}), 0)` })
+          .from(payments)
+          .where(eq(payments.invoiceId, input.invoiceId));
+        
+        const amountPaid = totalPaid[0]?.total || 0;
+        const invoiceTotal = invoice[0].total || 0;
+        
+        // Update invoice status
+        let newStatus = invoice[0].status;
+        if (amountPaid >= invoiceTotal) {
+          newStatus = "Paid";
+        } else if (amountPaid > 0) {
+          newStatus = "Partially Paid";
+        }
+        
+        await database.update(invoices)
+          .set({ status: newStatus })
+          .where(eq(invoices.id, input.invoiceId));
+        
         return { success: true, id: result[0].insertId };
       }),
   }),
@@ -689,6 +836,30 @@ export const appRouter = router({
   estimates: router({
     list: protectedProcedure.query(async () => {
       return await db.getAllEstimates();
+    }),
+    
+    stats: protectedProcedure.query(async () => {
+      const estimates = await db.getAllEstimates();
+      const total = estimates.length;
+      const draft = estimates.filter(e => e.status === "Draft").length;
+      const sent = estimates.filter(e => e.status === "Sent").length;
+      const accepted = estimates.filter(e => e.status === "Accepted").length;
+      const declined = estimates.filter(e => e.status === "Declined").length;
+      const expired = estimates.filter(e => e.status === "Expired").length;
+      
+      return {
+        total,
+        draft,
+        sent,
+        accepted,
+        declined,
+        expired,
+        draftPercentage: total > 0 ? (draft / total) * 100 : 0,
+        sentPercentage: total > 0 ? (sent / total) * 100 : 0,
+        acceptedPercentage: total > 0 ? (accepted / total) * 100 : 0,
+        declinedPercentage: total > 0 ? (declined / total) * 100 : 0,
+        expiredPercentage: total > 0 ? (expired / total) * 100 : 0,
+      };
     }),
     
     getById: protectedProcedure
@@ -749,6 +920,58 @@ export const appRouter = router({
         });
         
         return invoice;
+      }),
+    
+    generatePDF: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        const { generateEstimatePDF } = await import("./pdfGenerator");
+        
+        // Get estimate data
+        const estimate = await db.getEstimateById(input.id);
+        if (!estimate) throw new Error("Estimate not found");
+        
+        // Get customer data
+        const customer = await db.getCustomerById(estimate.customerId);
+        
+        // Get line items (assuming similar structure to invoices)
+        // For now, use empty array as placeholder
+        const lineItems: any[] = [];
+        
+        // Prepare data for PDF
+        const pdfData = {
+          number: estimate.number || "",
+          date: estimate.date?.toString() || new Date().toISOString(),
+          expiryDate: estimate.expiryDate?.toString(),
+          status: estimate.status || "Draft",
+          customerName: customer?.company || "Unknown Customer",
+          customerEmail: customer?.email,
+          customerAddress: customer?.address,
+          subtotal: estimate.subtotal || 0,
+          totalTax: estimate.totalTax || 0,
+          discountTotal: estimate.discountTotal,
+          adjustment: estimate.adjustment,
+          total: estimate.total || 0,
+          lineItems: lineItems.map(item => ({
+            description: item.description || "",
+            quantity: item.quantity || 0,
+            rate: item.rate || 0,
+            amount: item.amount || 0,
+          })),
+          clientNote: estimate.clientNote,
+          terms: estimate.terms,
+          currency: estimate.currency,
+        };
+        
+        // Generate PDF
+        const pdfBuffer = generateEstimatePDF(pdfData);
+        
+        // Return base64 encoded PDF
+        return {
+          success: true,
+          pdf: pdfBuffer.toString('base64'),
+          filename: `Estimate-${estimate.number}.pdf`,
+        };
       }),
   }),
 

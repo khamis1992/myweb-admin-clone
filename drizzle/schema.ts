@@ -242,6 +242,17 @@ export const invoiceItems = mysqlTable("invoiceItems", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const recurringInvoiceHistory = mysqlTable("recurringInvoiceHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  parentInvoiceId: int("parentInvoiceId").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+  generatedInvoiceId: int("generatedInvoiceId").references(() => invoices.id, { onDelete: "cascade" }).notNull(),
+  cycleNumber: int("cycleNumber").notNull(),
+  generatedDate: timestamp("generatedDate").defaultNow().notNull(),
+  status: mysqlEnum("status", ["Success", "Failed"]).default("Success"),
+  errorMessage: text("errorMessage"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const estimates = mysqlTable("estimates", {
   id: int("id").autoincrement().primaryKey(),
   number: varchar("number", { length: 100 }).notNull().unique(),

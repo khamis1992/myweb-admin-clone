@@ -1,0 +1,32 @@
+# Crontab Examples for Recurring Invoice Processing
+# 
+# To edit your crontab: crontab -e
+# To list your crontab: crontab -l
+# To remove your crontab: crontab -r
+
+# Run daily at midnight (00:00)
+0 0 * * * /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Run daily at 2 AM
+# 0 2 * * * /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Run every hour
+# 0 * * * * /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Run every Monday at 9 AM
+# 0 9 * * 1 /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Run on the first day of every month at midnight
+# 0 0 1 * * /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Run every 6 hours
+# 0 */6 * * * /home/ubuntu/myweb-admin-clone/scripts/process-recurring.sh
+
+# Cron Format:
+# * * * * * command to execute
+# │ │ │ │ │
+# │ │ │ │ └─── day of week (0 - 6) (Sunday=0)
+# │ │ │ └──────── month (1 - 12)
+# │ │ └───────────── day of month (1 - 31)
+# │ └────────────────── hour (0 - 23)
+# └─────────────────────── minute (0 - 59)

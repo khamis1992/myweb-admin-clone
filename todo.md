@@ -419,3 +419,113 @@
 - [x] Inspect Settings and Configuration pages
 - [x] Compile all findings into comprehensive task list
 - [x] Create implementation roadmap document
+
+
+## Complete Invoices Management to 100%
+- [x] Create SendInvoiceDialog component
+- [x] Design professional email template for invoices
+- [x] Add tRPC procedure for sending emails
+- [x] Integrate Send Email with Invoice Detail page
+- [ ] Add Recurring Invoices setup in create/edit forms
+- [ ] Implement recurring invoice generation logic
+- [ ] Test all invoice features
+
+## Recurring Invoices Feature (Phase 1.1 - 100% Complete)
+- [x] Add recurring fields to invoices schema (recurring, recurringType, recurringRepeatEvery, recurringCycles)
+- [x] Create recurring_invoice_history table for tracking generated invoices
+- [x] Add recurring invoice UI to invoice create form
+- [x] Implement generateNextRecurringInvoice() backend function
+- [x] Create RecurringInvoices management page
+- [x] Add processRecurringInvoices API endpoint
+- [x] Add RecordPaymentDialog component for recording payments
+- [x] Add SendInvoiceDialog component for sending invoices via email
+- [x] Add route for /recurring-invoices
+- [x] Add navigation link in Sales submenu
+- [x] Test recurring invoice generation logic
+- [x] Test payment recording functionality
+- [x] Test email sending functionality
+
+## Cron Job for Recurring Invoices (Complete)
+- [x] Create public API endpoint for processing recurring invoices
+- [x] Add authentication/security for cron endpoint
+- [x] Create documentation for setting up cron job
+- [x] Add example cron job configurations
+- [x] Test cron endpoint manually
+- [x] Document deployment instructions
+
+## Estimates Management Enhancement (Phase 1.2 - Complete)
+- [x] Add summary cards with status counts (Draft, Sent, Accepted, Declined, Expired)
+- [x] Implement status filter buttons on summary cards
+- [x] Add search bar for estimate number and customer name
+- [x] Create advanced filtering system (date range, amount range, customer, status)
+- [x] Add bulk selection with checkboxes
+- [x] Implement bulk actions (Send Email, Delete Selected, Convert to Invoice)
+- [x] Add export functionality (CSV, PDF)
+- [x] Create EstimateDetail page with full information display
+- [x] Add action buttons (Edit, Send, Download PDF, Convert to Invoice, Delete)
+- [x] Test all features end-to-end
+
+## PDF Export System (Phase 1.3 - Complete)
+- [x] Install jsPDF library
+- [x] Create PDF generation utility functions
+- [x] Design professional PDF template (header, logo, customer info, line items table)
+- [x] Add backend endpoint for invoice PDF generation
+- [x] Add backend endpoint for estimate PDF generation
+- [x] Implement PDF download in InvoiceDetail page
+- [x] Implement PDF download in EstimateDetail page
+- [x] Add PDF export to bulk actions
+- [x] Test PDF generation with various data
+- [x] Optimize PDF styling and layout
+
+## Phase 2 - Customers & CRM Module (In Progress)
+
+### Phase 2.1 - Enhanced Customers Page
+- [x] Add summary cards with customer statistics (Total, Active, Inactive, VIP)
+- [x] Implement advanced search by name, email, phone, company
+- [x] Add filtering system (status, groups, country, date joined)
+- [x] Create customer table with sortable columns
+- [x] Add bulk selection and bulk actions (Delete, Assign Group, Export)
+- [x] Implement export functionality (CSV, Excel)
+- [x] Add customer status indicators and badges
+
+### Phase 2.2 - Customer Detail Page
+- [x] Create CustomerDetail page with comprehensive profile
+- [x] Display customer information (contact details, billing address, shipping address)
+- [x] Show customer statistics (total invoices, total paid, outstanding balance)
+- [x] List all customer invoices with quick actions
+- [x] List all customer estimates with status
+- [x] Display customer projects and contracts
+- [x] Add customer notes and tags section
+- [x] Implement edit customer functionality
+
+### Phase 2.3 - Customer Groups Management
+- [ ] Enhance CustomerGroups page with group statistics
+- [ ] Add group creation with custom colors and descriptions
+- [ ] Implement group assignment to customers
+- [ ] Show customer count per group
+- [ ] Add group-based filtering in customers list
+- [ ] Implement group bulk operations
+
+### Phase 2.4 - Communication & Activity Tracking
+- [ ] Create activity timeline for customer interactions
+- [ ] Track email communications
+- [ ] Log invoice/estimate sent events
+- [ ] Record payment received events
+- [ ] Add manual activity logging (calls, meetings, notes)
+- [ ] Implement activity filtering and search
+
+### Phase 2.5 - Import/Export & Bulk Operations
+- [ ] Create CSV import functionality for customers
+- [ ] Add field mapping interface for imports
+- [ ] Implement validation for imported data
+- [ ] Add export templates (CSV, Excel)
+- [ ] Create bulk update functionality
+- [ ] Add bulk delete with confirmation
+
+### Phase 2.6 - Testing & Delivery
+- [ ] Test all customer CRUD operations
+- [ ] Verify customer detail page functionality
+- [ ] Test group management features
+- [ ] Validate activity tracking
+- [ ] Test import/export functionality
+- [ ] Perform end-to-end CRM workflow testing

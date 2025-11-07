@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { CustomerSelect } from "@/components/CustomerSelect";
 import { ProjectSelect } from "@/components/ProjectSelect";
 import { InvoiceItemsTable, InvoiceItem } from "@/components/InvoiceItemsTable";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type FormType = 
   | "invoice" 
@@ -256,6 +257,64 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   </SelectContent>
                 </Select>
               </div>
+
+              <div className="flex items-center space-x-2 pt-4 border-t">
+                <Checkbox
+                  id="recurring"
+                  checked={formData.recurring || false}
+                  onCheckedChange={(checked) => setFormData({ ...formData, recurring: checked as boolean })}
+                />
+                <Label htmlFor="recurring" className="cursor-pointer">
+                  Make this invoice recurring
+                </Label>
+              </div>
+
+              {formData.recurring && (
+                <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+                  <div>
+                    <Label htmlFor="recurringType">Recurring Type</Label>
+                    <Select value={formData.recurringType || "monthly"} onValueChange={(value) => setFormData({ ...formData, recurringType: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="daily">Daily</SelectItem>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="yearly">Yearly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="recurringRepeatEvery">Repeat Every</Label>
+                    <Input
+                      id="recurringRepeatEvery"
+                      type="number"
+                      min="1"
+                      placeholder="1"
+                      value={formData.recurringRepeatEvery || 1}
+                      onChange={(e) => setFormData({ ...formData, recurringRepeatEvery: parseInt(e.target.value) || 1 })}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      e.g., "2" for every 2 {formData.recurringType || "months"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="recurringCycles">Total Cycles (0 = Infinite)</Label>
+                    <Input
+                      id="recurringCycles"
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={formData.recurringCycles || 0}
+                      onChange={(e) => setFormData({ ...formData, recurringCycles: parseInt(e.target.value) || 0 })}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      How many invoices to generate (0 for unlimited)
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </>
         );

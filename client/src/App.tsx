@@ -9,12 +9,15 @@ import Home from "./pages/Home";
 import Tasks from "./pages/Tasks";
 import Projects from "./pages/Projects";
 import Customers from "./pages/Customers";
+import CustomerDetail from "./pages/CustomerDetail";
 import CustomerGroups from "./pages/CustomerGroups";
 import Invoices from "./pages/Invoices";
 import InvoiceDetail from "./pages/InvoiceDetail";
+import RecurringInvoices from "./pages/RecurringInvoices";
 import Tickets from "./pages/Tickets";
 import Leads from "./pages/Leads";
 import Estimates from "./pages/Estimates";
+import EstimateDetail from "./pages/EstimateDetail";
 import Proposals from "@/pages/Proposals";
 import Payments from "@/pages/Payments";
 import CreditNotes from "./pages/CreditNotes";
@@ -62,14 +65,17 @@ function Router() {
       <Route path={"/customers"}>
         <ProtectedRoute module="customers"><Customers /></ProtectedRoute>
       </Route>
+      <Route path={"/customers/:id"}>
+        <ProtectedRoute module="customers"><CustomerDetail /></ProtectedRoute>
+      </Route>
       <Route path={"/customer-groups"} component={CustomerGroups} />
-      <Route path={"/invoices"} component={Invoices} />
-      <Route path="/invoices/:id" component={InvoiceDetail} />
-      <Route path="/tickets">
+      <Route path={"/invoices"} component={Invoices} />      <Route path={"/invoices/:id"} component={InvoiceDetail} />
+      <Route path={"/recurring-invoices"} component={RecurringInvoices} />      <Route path="/tickets">
         <ProtectedRoute module="tickets"><Tickets /></ProtectedRoute>
       </Route>      <Route path="/leads">
         <ProtectedRoute module="leads"><Leads /></ProtectedRoute>
       </Route>      <Route path={"/estimates"} component={Estimates} />
+      <Route path={"/estimates/:id"} component={EstimateDetail} />
       <Route path={"/proposals"} component={Proposals} />
       <Route path={"/payments"} component={Payments} />
       <Route path="/credit-notes" component={CreditNotes} />

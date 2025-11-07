@@ -15,7 +15,7 @@
 - [x] Implement bulk actions (Delete Selected, Mark as Paid, Send Email)
 - [x] Add export options (CSV, PDF, Excel)
 - [x] Create invoice detail page (/invoices/:id)
-- [ ] Implement Record Payment functionality
+- [x] Implement Record Payment functionality
 - [ ] Add Send Invoice via email feature
 - [ ] Implement recurring invoices setup
 

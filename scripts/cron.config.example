@@ -1,0 +1,16 @@
+# Cron Job Configuration Example
+# Copy this file to cron.config and fill in the values
+
+# API endpoint URL
+API_URL=http://localhost:3000/api/trpc/invoices.processRecurring
+
+# Session cookie for authentication
+# To get this value:
+# 1. Log in to the application as an admin
+# 2. Open browser developer tools (F12)
+# 3. Go to Application > Cookies
+# 4. Copy the value of the session cookie
+SESSION_COOKIE=your-session-cookie-here
+
+# Log file path
+LOG_FILE=/home/ubuntu/myweb-admin-clone/logs/recurring-invoices.log
