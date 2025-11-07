@@ -40,7 +40,7 @@ const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/", module: "dashboard" as const },
   { icon: CheckSquare, label: "Tasks", path: "/tasks", module: "tasks" as const },
   { icon: Briefcase, label: "Projects", path: "/projects", module: "projects" as const },
-  { icon: Calculator, label: "Accounting", path: "/accounting", module: null },
+  { icon: Calculator, label: "Accounting", path: "/accounting", module: "accounting" as const },
   { icon: TrendingUp, label: "Sales", path: "/sales", module: null },
   { icon: Users, label: "Customers", path: "/customers", module: "customers" as const },
   { icon: UserPlus, label: "Leads", path: "/leads", module: "leads" as const },

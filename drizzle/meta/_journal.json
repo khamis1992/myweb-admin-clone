@@ -50,6 +50,13 @@
       "when": 1762471015676,
       "tag": "0006_gigantic_green_goblin",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1762513892865,
+      "tag": "0007_strange_alex_wilder",
+      "breakpoints": true
     }
   ]
 }

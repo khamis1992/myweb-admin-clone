@@ -623,3 +623,201 @@ export type Invoice = typeof invoices.$inferSelect;
 export type InsertInvoice = typeof invoices.$inferInsert;
 export type Ticket = typeof tickets.$inferSelect;
 export type InsertTicket = typeof tickets.$inferInsert;
+
+// =====================================================
+// ACCOUNTING MODULE TABLES
+// =====================================================
+
+// Chart of Accounts - Account structure and hierarchy
+export const chartOfAccounts = mysqlTable("chartOfAccounts", {
+  id: int("id").autoincrement().primaryKey(),
+  accountCode: varchar("accountCode", { length: 50 }).notNull().unique(),
+  accountName: varchar("accountName", { length: 200 }).notNull(),
+  accountType: mysqlEnum("accountType", ["Asset", "Liability", "Equity", "Revenue", "Expense"]).notNull(),
+  accountSubType: varchar("accountSubType", { length: 100 }),
+  parentAccountId: int("parentAccountId").references((): any => chartOfAccounts.id, { onDelete: "set null" }),
+  description: text("description"),
+  balance: int("balance").default(0).notNull(), // Stored in cents
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Bank Accounts - Bank account management
+export const bankAccounts = mysqlTable("bankAccounts", {
+  id: int("id").autoincrement().primaryKey(),
+  accountName: varchar("accountName", { length: 200 }).notNull(),
+  bankName: varchar("bankName", { length: 200 }).notNull(),
+  accountNumber: varchar("accountNumber", { length: 100 }).notNull(),
+  accountType: mysqlEnum("accountType", ["Checking", "Savings", "Credit Card", "Money Market"]).notNull(),
+  balance: int("balance").default(0).notNull(), // Stored in cents
+  currency: varchar("currency", { length: 10 }).default("USD").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Accounting Transactions - Financial transaction tracking
+export const accountingTransactions = mysqlTable("accountingTransactions", {
+  id: int("id").autoincrement().primaryKey(),
+  transactionDate: timestamp("transactionDate").notNull(),
+  transactionType: mysqlEnum("transactionType", ["Debit", "Credit", "Transfer", "Journal"]).notNull(),
+  accountId: int("accountId").references(() => chartOfAccounts.id, { onDelete: "restrict" }).notNull(),
+  amount: int("amount").notNull(), // Stored in cents
+  description: text("description"),
+  reference: varchar("reference", { length: 100 }),
+  bankAccountId: int("bankAccountId").references(() => bankAccounts.id, { onDelete: "set null" }),
+  vendorId: int("vendorId").references(() => vendors.id, { onDelete: "set null" }),
+  customerId: int("customerId").references(() => customers.id, { onDelete: "set null" }),
+  isReconciled: boolean("isReconciled").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Vendors - Vendor management
+export const vendors = mysqlTable("vendors", {
+  id: int("id").autoincrement().primaryKey(),
+  vendorName: varchar("vendorName", { length: 200 }).notNull(),
+  companyName: varchar("companyName", { length: 200 }),
+  email: varchar("email", { length: 320 }),
+  phone: varchar("phone", { length: 50 }),
+  website: varchar("website", { length: 200 }),
+  address: text("address"),
+  city: varchar("city", { length: 100 }),
+  state: varchar("state", { length: 100 }),
+  zipCode: varchar("zipCode", { length: 20 }),
+  country: varchar("country", { length: 100 }).default("United States"),
+  taxId: varchar("taxId", { length: 50 }),
+  paymentTerms: varchar("paymentTerms", { length: 100 }),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Bills - Bill management and payment
+export const bills = mysqlTable("bills", {
+  id: int("id").autoincrement().primaryKey(),
+  billNumber: varchar("billNumber", { length: 50 }).notNull().unique(),
+  vendorId: int("vendorId").references(() => vendors.id, { onDelete: "restrict" }).notNull(),
+  billDate: timestamp("billDate").notNull(),
+  dueDate: timestamp("dueDate").notNull(),
+  amount: int("amount").notNull(), // Stored in cents
+  paidAmount: int("paidAmount").default(0).notNull(), // Stored in cents
+  status: mysqlEnum("status", ["Unpaid", "Partially Paid", "Paid", "Overdue"]).default("Unpaid").notNull(),
+  description: text("description"),
+  reference: varchar("reference", { length: 100 }),
+  accountId: int("accountId").references(() => chartOfAccounts.id, { onDelete: "set null" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Checks - Check processing
+export const checks = mysqlTable("checks", {
+  id: int("id").autoincrement().primaryKey(),
+  checkNumber: varchar("checkNumber", { length: 50 }).notNull().unique(),
+  bankAccountId: int("bankAccountId").references(() => bankAccounts.id, { onDelete: "restrict" }).notNull(),
+  payee: varchar("payee", { length: 200 }).notNull(),
+  amount: int("amount").notNull(), // Stored in cents
+  checkDate: timestamp("checkDate").notNull(),
+  memo: text("memo"),
+  status: mysqlEnum("status", ["Pending", "Cleared", "Void", "Cancelled"]).default("Pending").notNull(),
+  vendorId: int("vendorId").references(() => vendors.id, { onDelete: "set null" }),
+  billId: int("billId").references(() => bills.id, { onDelete: "set null" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Journal Entries - Manual journal entries
+export const journalEntries = mysqlTable("journalEntries", {
+  id: int("id").autoincrement().primaryKey(),
+  entryNumber: varchar("entryNumber", { length: 50 }).notNull().unique(),
+  entryDate: timestamp("entryDate").notNull(),
+  description: text("description"),
+  reference: varchar("reference", { length: 100 }),
+  totalDebit: int("totalDebit").default(0).notNull(), // Stored in cents
+  totalCredit: int("totalCredit").default(0).notNull(), // Stored in cents
+  isBalanced: boolean("isBalanced").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Journal Entry Lines - Line items for journal entries
+export const journalEntryLines = mysqlTable("journalEntryLines", {
+  id: int("id").autoincrement().primaryKey(),
+  journalEntryId: int("journalEntryId").references(() => journalEntries.id, { onDelete: "cascade" }).notNull(),
+  accountId: int("accountId").references(() => chartOfAccounts.id, { onDelete: "restrict" }).notNull(),
+  debit: int("debit").default(0).notNull(), // Stored in cents
+  credit: int("credit").default(0).notNull(), // Stored in cents
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+// Transfers - Fund transfers between accounts
+export const transfers = mysqlTable("transfers", {
+  id: int("id").autoincrement().primaryKey(),
+  transferNumber: varchar("transferNumber", { length: 50 }).notNull().unique(),
+  transferDate: timestamp("transferDate").notNull(),
+  fromAccountId: int("fromAccountId").references(() => bankAccounts.id, { onDelete: "restrict" }).notNull(),
+  toAccountId: int("toAccountId").references(() => bankAccounts.id, { onDelete: "restrict" }).notNull(),
+  amount: int("amount").notNull(), // Stored in cents
+  description: text("description"),
+  reference: varchar("reference", { length: 100 }),
+  status: mysqlEnum("status", ["Pending", "Completed", "Cancelled"]).default("Pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Reconciliations - Bank reconciliation
+export const reconciliations = mysqlTable("reconciliations", {
+  id: int("id").autoincrement().primaryKey(),
+  bankAccountId: int("bankAccountId").references(() => bankAccounts.id, { onDelete: "restrict" }).notNull(),
+  reconciliationDate: timestamp("reconciliationDate").notNull(),
+  statementBalance: int("statementBalance").notNull(), // Stored in cents
+  bookBalance: int("bookBalance").notNull(), // Stored in cents
+  difference: int("difference").notNull(), // Stored in cents
+  status: mysqlEnum("status", ["In Progress", "Completed", "Discrepancy"]).default("In Progress").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Budgets - Budget planning and tracking
+export const budgets = mysqlTable("budgets", {
+  id: int("id").autoincrement().primaryKey(),
+  budgetName: varchar("budgetName", { length: 200 }).notNull(),
+  fiscalYear: int("fiscalYear").notNull(),
+  accountId: int("accountId").references(() => chartOfAccounts.id, { onDelete: "restrict" }).notNull(),
+  budgetedAmount: int("budgetedAmount").notNull(), // Stored in cents
+  actualAmount: int("actualAmount").default(0).notNull(), // Stored in cents
+  variance: int("variance").default(0).notNull(), // Stored in cents
+  period: mysqlEnum("period", ["Monthly", "Quarterly", "Annually"]).default("Monthly").notNull(),
+  startDate: timestamp("startDate").notNull(),
+  endDate: timestamp("endDate").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// Account Registers - Account transaction registers
+export const accountRegisters = mysqlTable("accountRegisters", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").references(() => chartOfAccounts.id, { onDelete: "cascade" }).notNull(),
+  transactionId: int("transactionId").references(() => accountingTransactions.id, { onDelete: "cascade" }).notNull(),
+  transactionDate: timestamp("transactionDate").notNull(),
+  debit: int("debit").default(0).notNull(), // Stored in cents
+  credit: int("credit").default(0).notNull(), // Stored in cents
+  balance: int("balance").notNull(), // Stored in cents (running balance)
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+// Accounting Settings - Module configuration
+export const accountingSettings = mysqlTable("accountingSettings", {
+  id: int("id").autoincrement().primaryKey(),
+  settingKey: varchar("settingKey", { length: 100 }).notNull().unique(),
+  settingValue: text("settingValue").notNull(),
+  settingType: varchar("settingType", { length: 50 }).notNull(), // string, number, boolean, json
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

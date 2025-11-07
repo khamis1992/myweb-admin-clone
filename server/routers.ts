@@ -1138,6 +1138,63 @@ export const appRouter = router({
       }),
   }),
 
+  // =====================================================
+  // ACCOUNTING MODULE
+  // =====================================================
+  accounting: router({
+    getDashboardStats: protectedProcedure.query(async () => {
+      const database = await getDb();
+      if (!database) return null;
+      
+      const { chartOfAccounts, bankAccounts, bills, budgets } = await import("../drizzle/schema");
+      
+      // Get all accounts
+      const accounts = await database.select().from(chartOfAccounts);
+      
+      // Calculate totals by account type
+      const totalAssets = accounts
+        .filter(a => a.accountType === "Asset")
+        .reduce((sum, a) => sum + (a.balance || 0), 0);
+      
+      const totalLiabilities = accounts
+        .filter(a => a.accountType === "Liability")
+        .reduce((sum, a) => sum + (a.balance || 0), 0);
+      
+      const totalRevenue = accounts
+        .filter(a => a.accountType === "Revenue")
+        .reduce((sum, a) => sum + (a.balance || 0), 0);
+      
+      const totalExpenses = accounts
+        .filter(a => a.accountType === "Expense")
+        .reduce((sum, a) => sum + (a.balance || 0), 0);
+      
+      const netIncome = totalRevenue - totalExpenses;
+      
+      // Get bank accounts
+      const bankAccountsList = await database.select().from(bankAccounts).where(eq(bankAccounts.isActive, true));
+      const totalBankBalance = bankAccountsList.reduce((sum, a) => sum + (a.balance || 0), 0);
+      
+      // Get unpaid bills
+      const unpaidBillsList = await database.select().from(bills).where(eq(bills.status, "Unpaid"));
+      const unpaidBillsAmount = unpaidBillsList.reduce((sum, b) => sum + ((b.amount || 0) - (b.paidAmount || 0)), 0);
+      
+      // Get active budgets
+      const activeBudgetsList = await database.select().from(budgets).where(eq(budgets.isActive, true));
+      const totalBudgetedAmount = activeBudgetsList.reduce((sum, b) => sum + (b.budgetedAmount || 0), 0);
+      
+      return {
+        totalAssets,
+        totalLiabilities,
+        netIncome,
+        unpaidBills: unpaidBillsList.length,
+        unpaidBillsAmount,
+        bankAccountsCount: bankAccountsList.length,
+        totalBankBalance,
+        activeBudgetsCount: activeBudgetsList.length,
+        totalBudgetedAmount,
+      };
+    }),
+  }),
 
 });
 

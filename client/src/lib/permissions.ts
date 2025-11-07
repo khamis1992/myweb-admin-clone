@@ -73,6 +73,7 @@ export const MODULE_PERMISSIONS = {
   reports: ['reports.view'],
   setup: ['setup.view'],
   roles: ['roles.manage'],
+  accounting: ['accounting.view'],
 } as const;
 
 /**

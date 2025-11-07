@@ -31,6 +31,20 @@ import Setup from "./pages/Setup";
 import Roles from "./pages/Roles";
 import UserRoles from "./pages/UserRoles";
 import Staff from "./pages/Staff";
+import AccountingDashboard from "./pages/accounting/AccountingDashboard";
+import ChartOfAccounts from "./pages/accounting/ChartOfAccounts";
+import Banking from "./pages/accounting/Banking";
+import Transactions from "./pages/accounting/Transactions";
+import Bills from "./pages/accounting/Bills";
+import Vendors from "./pages/accounting/Vendors";
+import Checks from "./pages/accounting/Checks";
+import JournalEntry from "./pages/accounting/JournalEntry";
+import Transfer from "./pages/accounting/Transfer";
+import Reconcile from "./pages/accounting/Reconcile";
+import Budget from "./pages/accounting/Budget";
+import Registers from "./pages/accounting/Registers";
+import AccountingReports from "./pages/accounting/AccountingReports";
+import AccountingSettings from "./pages/accounting/AccountingSettings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -85,6 +99,21 @@ function Router() {
       <Route path="/user-roles" component={UserRoles} />      <Route path="/staff">
         <ProtectedRoute module="staff"><Staff /></ProtectedRoute>
       </Route>
+      {/* Accounting Module Routes */}
+      <Route path="/accounting" component={AccountingDashboard} />
+      <Route path="/accounting/chart-of-accounts" component={ChartOfAccounts} />
+      <Route path="/accounting/banking" component={Banking} />
+      <Route path="/accounting/transactions" component={Transactions} />
+      <Route path="/accounting/bills" component={Bills} />
+      <Route path="/accounting/vendors" component={Vendors} />
+      <Route path="/accounting/checks" component={Checks} />
+      <Route path="/accounting/journal-entry" component={JournalEntry} />
+      <Route path="/accounting/transfer" component={Transfer} />
+      <Route path="/accounting/reconcile" component={Reconcile} />
+      <Route path="/accounting/budget" component={Budget} />
+      <Route path="/accounting/registers" component={Registers} />
+      <Route path="/accounting/reports" component={AccountingReports} />
+      <Route path="/accounting/settings" component={AccountingSettings} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
