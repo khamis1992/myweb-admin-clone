@@ -553,8 +553,14 @@ export const appRouter = router({
   // INVOICE MANAGEMENT
   // =====================================================
   invoices: router({
-    list: protectedProcedure.query(async () => {
-      return await db.getAllInvoices();
+    list: protectedProcedure
+      .input(z.object({ status: z.string().optional() }).optional())
+      .query(async ({ input }) => {
+        return await db.getAllInvoices(input?.status);
+      }),
+    
+    stats: protectedProcedure.query(async () => {
+      return await db.getInvoiceStats();
     }),
     
     getById: protectedProcedure

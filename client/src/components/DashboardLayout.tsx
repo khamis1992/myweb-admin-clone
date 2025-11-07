@@ -43,7 +43,20 @@ const menuItems = [
   { icon: CheckSquare, label: "Tasks", path: "/tasks", module: "tasks" as const },
   { icon: Briefcase, label: "Projects", path: "/projects", module: "projects" as const },
   { icon: Calculator, label: "Accounting", path: "/accounting", module: "accounting" as const },
-  { icon: TrendingUp, label: "Sales", path: "/sales", module: null },
+  { 
+    icon: TrendingUp, 
+    label: "Sales", 
+    path: "/sales", 
+    module: null,
+    children: [
+      { icon: Receipt, label: "Invoices", path: "/invoices", module: null },
+      { icon: FileText, label: "Estimates", path: "/estimates", module: null },
+      { icon: FileSignature, label: "Proposals", path: "/proposals", module: null },
+      { icon: CreditCard, label: "Payments", path: "/payments", module: null },
+      { icon: StickyNote, label: "Credit Notes", path: "/credit-notes", module: null },
+      { icon: Package, label: "Items", path: "/items", module: null },
+    ]
+  },
   { icon: Users, label: "Customers", path: "/customers", module: "customers" as const },
   { icon: UserPlus, label: "Leads", path: "/leads", module: "leads" as const },
   { icon: Headphones, label: "Support", path: "/support", module: "tickets" as const },

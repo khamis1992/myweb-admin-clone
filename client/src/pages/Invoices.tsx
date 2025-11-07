@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Plus, Edit, Trash2, Send } from "lucide-react";
+import { Plus, Edit, Trash2, Send, FileText, DollarSign, AlertCircle, CheckCircle, Clock } from "lucide-react";
 import { useState } from "react";
 import {
   Dialog,
@@ -44,6 +44,7 @@ interface LineItem {
 
 export default function Invoices() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
@@ -64,7 +65,10 @@ export default function Invoices() {
     { item: "", description: "", quantity: 1, rate: 0, tax: 0, amount: 0 },
   ]);
 
-  const { data: invoices, isLoading } = trpc.invoices.list.useQuery();
+  const { data: invoices, isLoading } = trpc.invoices.list.useQuery(
+    statusFilter ? { status: statusFilter } : undefined
+  );
+  const { data: stats } = trpc.invoices.stats.useQuery();
   const { data: customers } = trpc.customers.list.useQuery();
   const utils = trpc.useUtils();
 
@@ -220,9 +224,124 @@ export default function Invoices() {
           </Button>
         </div>
 
+        {/* Summary Cards */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <Card
+            className={`cursor-pointer transition-all hover:shadow-md ${
+              statusFilter === "Unpaid" ? "ring-2 ring-primary" : ""
+            }`}
+            onClick={() => setStatusFilter(statusFilter === "Unpaid" ? null : "Unpaid")}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Unpaid</p>
+                  <h3 className="text-2xl font-bold">{stats?.unpaid || 0}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {stats?.unpaidPercentage?.toFixed(1) || 0}%
+                  </p>
+                </div>
+                <AlertCircle className="h-8 w-8 text-yellow-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`cursor-pointer transition-all hover:shadow-md ${
+              statusFilter === "Paid" ? "ring-2 ring-primary" : ""
+            }`}
+            onClick={() => setStatusFilter(statusFilter === "Paid" ? null : "Paid")}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Paid</p>
+                  <h3 className="text-2xl font-bold">{stats?.paid || 0}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {stats?.paidPercentage?.toFixed(1) || 0}%
+                  </p>
+                </div>
+                <CheckCircle className="h-8 w-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`cursor-pointer transition-all hover:shadow-md ${
+              statusFilter === "Partially Paid" ? "ring-2 ring-primary" : ""
+            }`}
+            onClick={() => setStatusFilter(statusFilter === "Partially Paid" ? null : "Partially Paid")}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Partially Paid</p>
+                  <h3 className="text-2xl font-bold">{stats?.partiallyPaid || 0}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {stats?.partiallyPaidPercentage?.toFixed(1) || 0}%
+                  </p>
+                </div>
+                <DollarSign className="h-8 w-8 text-orange-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`cursor-pointer transition-all hover:shadow-md ${
+              statusFilter === "Overdue" ? "ring-2 ring-primary" : ""
+            }`}
+            onClick={() => setStatusFilter(statusFilter === "Overdue" ? null : "Overdue")}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Overdue</p>
+                  <h3 className="text-2xl font-bold">{stats?.overdue || 0}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {stats?.overduePercentage?.toFixed(1) || 0}%
+                  </p>
+                </div>
+                <Clock className="h-8 w-8 text-red-500" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`cursor-pointer transition-all hover:shadow-md ${
+              statusFilter === "Draft" ? "ring-2 ring-primary" : ""
+            }`}
+            onClick={() => setStatusFilter(statusFilter === "Draft" ? null : "Draft")}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Draft</p>
+                  <h3 className="text-2xl font-bold">{stats?.draft || 0}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {stats?.draftPercentage?.toFixed(1) || 0}%
+                  </p>
+                </div>
+                <FileText className="h-8 w-8 text-gray-500" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         <Card>
           <CardHeader>
-            <CardTitle>All Invoices</CardTitle>
+            <CardTitle>
+              {statusFilter ? `${statusFilter} Invoices` : "All Invoices"}
+              {statusFilter && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setStatusFilter(null)}
+                  className="ml-2"
+                >
+                  Clear Filter
+                </Button>
+              )}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -237,6 +356,8 @@ export default function Invoices() {
                   <TableRow>
                     <TableHead>Invoice #</TableHead>
                     <TableHead>Customer</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead>Sale Agent</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead>Total</TableHead>
@@ -245,10 +366,17 @@ export default function Invoices() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {invoices.map((invoice) => (
+                  {invoices.map((invoice: any) => (
                     <TableRow key={invoice.id}>
                       <TableCell className="font-medium">{invoice.number}</TableCell>
-                      <TableCell>{invoice.customerId}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-medium">{invoice.customerName || 'N/A'}</span>
+                          <span className="text-xs text-muted-foreground">{invoice.customerEmail || ''}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>{invoice.projectName || '-'}</TableCell>
+                      <TableCell>{invoice.saleAgentName || '-'}</TableCell>
                       <TableCell>{invoice.date ? new Date(invoice.date).toLocaleDateString() : 'N/A'}</TableCell>
                       <TableCell>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'N/A'}</TableCell>
                       <TableCell>{formatCurrency(invoice.total || 0)}</TableCell>

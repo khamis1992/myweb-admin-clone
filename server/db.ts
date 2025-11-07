@@ -313,10 +313,95 @@ export async function deleteTask(id: number) {
 // INVOICE MANAGEMENT
 // =====================================================
 
-export async function getAllInvoices() {
+export async function getAllInvoices(status?: string) {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+  
+  const query = db
+    .select({
+      id: invoices.id,
+      number: invoices.number,
+      customerId: invoices.customerId,
+      customerName: customers.company,
+      customerEmail: customers.email,
+      projectId: invoices.projectId,
+      projectName: projects.name,
+      saleAgent: invoices.saleAgent,
+      saleAgentName: staff.name,
+      status: invoices.status,
+      date: invoices.date,
+      dueDate: invoices.dueDate,
+      subtotal: invoices.subtotal,
+      total: invoices.total,
+      totalTax: invoices.totalTax,
+      currency: invoices.currency,
+      createdAt: invoices.createdAt,
+    })
+    .from(invoices)
+    .leftJoin(customers, eq(invoices.customerId, customers.id))
+    .leftJoin(projects, eq(invoices.projectId, projects.id))
+    .leftJoin(staff, eq(invoices.saleAgent, staff.id));
+  
+  if (status) {
+    return await query
+      .where(eq(invoices.status, status as any))
+      .orderBy(desc(invoices.createdAt));
+  }
+  
+  return await query.orderBy(desc(invoices.createdAt));
+}
+
+export async function getInvoiceStats() {
+  const db = await getDb();
+  if (!db) return {
+    unpaid: 0,
+    paid: 0,
+    partiallyPaid: 0,
+    overdue: 0,
+    draft: 0,
+    unpaidPercentage: 0,
+    paidPercentage: 0,
+    partiallyPaidPercentage: 0,
+    overduePercentage: 0,
+    draftPercentage: 0,
+  };
+  
+  const allInvoices = await db.select().from(invoices);
+  const total = allInvoices.length;
+  
+  if (total === 0) {
+    return {
+      unpaid: 0,
+      paid: 0,
+      partiallyPaid: 0,
+      overdue: 0,
+      draft: 0,
+      unpaidPercentage: 0,
+      paidPercentage: 0,
+      partiallyPaidPercentage: 0,
+      overduePercentage: 0,
+      draftPercentage: 0,
+    };
+  }
+  
+  const unpaid = allInvoices.filter(inv => inv.status === "Unpaid").length;
+  const paid = allInvoices.filter(inv => inv.status === "Paid").length;
+  const partiallyPaid = allInvoices.filter(inv => inv.status === "Partially Paid").length;
+  const overdue = allInvoices.filter(inv => inv.status === "Overdue").length;
+  const draft = allInvoices.filter(inv => inv.status === "Draft").length;
+  
+  return {
+    unpaid,
+    paid,
+    partiallyPaid,
+    overdue,
+    draft,
+    unpaidPercentage: (unpaid / total) * 100,
+    paidPercentage: (paid / total) * 100,
+    partiallyPaidPercentage: (partiallyPaid / total) * 100,
+    overduePercentage: (overdue / total) * 100,
+    draftPercentage: (draft / total) * 100,
+  };
 }
 
 export async function getInvoiceById(id: number) {
@@ -535,7 +620,7 @@ export async function getDashboardStats() {
     db.select({ count: sql<number>`count(*)` }).from(invoices).where(or(eq(invoices.status, "Unpaid"), eq(invoices.status, "Partially Paid"), eq(invoices.status, "Overdue"))),
     db.select({ count: sql<number>`count(*)` }).from(leads).where(eq(leads.status, "Customer")),
     db.select({ count: sql<number>`count(*)` }).from(projects).where(eq(projects.status, "In Progress")),
-    db.select({ count: sql<number>`count(*)` }).from(tasks).where(eq(tasks.status, "Not Started")).then(r => r),
+    db.select({ count: sql<number>`count(*)` }).from(tasks).where(eq(tasks.status, "Not Started")),
     // Invoice status breakdown
     db.select({ 
       status: invoices.status,
