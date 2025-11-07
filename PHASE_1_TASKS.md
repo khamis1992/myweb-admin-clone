@@ -13,7 +13,7 @@
 - [ ] Implement advanced filtering (date range, amount range, status, customer, project)
 - [x] Add bulk selection with checkboxes
 - [x] Implement bulk actions (Delete Selected, Mark as Paid, Send Email)
-- [ ] Add export options (CSV, PDF, Excel)
+- [x] Add export options (CSV, PDF, Excel)
 - [ ] Create invoice detail page (/invoices/:id)
 - [ ] Implement Record Payment functionality
 - [ ] Add Send Invoice via email feature

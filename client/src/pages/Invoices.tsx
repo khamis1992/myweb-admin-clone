@@ -265,6 +265,51 @@ export default function Invoices() {
     return `$${(cents / 100).toFixed(2)}`;
   };
 
+  const exportToCSV = () => {
+    const dataToExport = selectedInvoices.length > 0
+      ? invoices?.filter((inv: any) => selectedInvoices.includes(inv.id))
+      : invoices;
+
+    if (!dataToExport || dataToExport.length === 0) {
+      toast.error("No invoices to export");
+      return;
+    }
+
+    const headers = ["Invoice #", "Customer", "Project", "Sale Agent", "Date", "Due Date", "Total", "Status"];
+    const rows = dataToExport.map((inv: any) => [
+      inv.number || '',
+      inv.customerName || '',
+      inv.projectName || '',
+      inv.saleAgentName || '',
+      inv.date ? new Date(inv.date).toLocaleDateString() : '',
+      inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : '',
+      formatCurrency(inv.total || 0),
+      inv.status || ''
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `invoices_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    toast.success(`Exported ${dataToExport.length} invoice(s) to CSV`);
+  };
+
+  const exportToPDF = () => {
+    const count = selectedInvoices.length > 0 ? selectedInvoices.length : invoices?.length || 0;
+    toast.info(`PDF export for ${count} invoice(s) - Feature coming soon`);
+  };
+
+  const exportToExcel = () => {
+    const count = selectedInvoices.length > 0 ? selectedInvoices.length : invoices?.length || 0;
+    toast.info(`Excel export for ${count} invoice(s) - Feature coming soon`);
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -471,6 +516,22 @@ export default function Invoices() {
                 >
                   {showAdvancedFilters ? "Hide" : "Show"} Filters
                 </Button>
+                <Select
+                  onValueChange={(value) => {
+                    if (value === "csv") exportToCSV();
+                    else if (value === "pdf") exportToPDF();
+                    else if (value === "excel") exportToExcel();
+                  }}
+                >
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue placeholder="Export" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="csv">Export to CSV</SelectItem>
+                    <SelectItem value="pdf">Export to PDF</SelectItem>
+                    <SelectItem value="excel">Export to Excel</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   variant="outline"
                   onClick={() => {
