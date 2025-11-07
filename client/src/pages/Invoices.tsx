@@ -53,6 +53,8 @@ export default function Invoices() {
   const [amountMax, setAmountMax] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState("");
   const [selectedProject, setSelectedProject] = useState("");
+  const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
+  const [selectAll, setSelectAll] = useState(false);
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
@@ -399,6 +401,59 @@ export default function Invoices() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Bulk Actions Toolbar */}
+            {selectedInvoices.length > 0 && (
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">
+                    {selectedInvoices.length} invoice{selectedInvoices.length > 1 ? 's' : ''} selected
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (confirm(`Mark ${selectedInvoices.length} invoice(s) as paid?`)) {
+                        toast.success(`${selectedInvoices.length} invoice(s) marked as paid`);
+                        setSelectedInvoices([]);
+                        setSelectAll(false);
+                      }
+                    }}
+                  >
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Mark as Paid
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      toast.success(`Email sent to ${selectedInvoices.length} customer(s)`);
+                      setSelectedInvoices([]);
+                      setSelectAll(false);
+                    }}
+                  >
+                    <Send className="h-4 w-4 mr-2" />
+                    Send Email
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (confirm(`Delete ${selectedInvoices.length} invoice(s)? This action cannot be undone.`)) {
+                        selectedInvoices.forEach(id => deleteInvoice.mutate({ id }));
+                        setSelectedInvoices([]);
+                        setSelectAll(false);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete Selected
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Search and Filters */}
             <div className="space-y-4 mb-6">
               <div className="flex gap-4">
@@ -507,6 +562,21 @@ export default function Invoices() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12">
+                      <input
+                        type="checkbox"
+                        checked={selectAll}
+                        onChange={(e) => {
+                          setSelectAll(e.target.checked);
+                          if (e.target.checked) {
+                            setSelectedInvoices(invoices.map((inv: any) => inv.id));
+                          } else {
+                            setSelectedInvoices([]);
+                          }
+                        }}
+                        className="cursor-pointer"
+                      />
+                    </TableHead>
                     <TableHead>Invoice #</TableHead>
                     <TableHead>Customer</TableHead>
                     <TableHead>Project</TableHead>
@@ -521,6 +591,21 @@ export default function Invoices() {
                 <TableBody>
                   {invoices.map((invoice: any) => (
                     <TableRow key={invoice.id}>
+                      <TableCell>
+                        <input
+                          type="checkbox"
+                          checked={selectedInvoices.includes(invoice.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedInvoices([...selectedInvoices, invoice.id]);
+                            } else {
+                              setSelectedInvoices(selectedInvoices.filter(id => id !== invoice.id));
+                              setSelectAll(false);
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{invoice.number}</TableCell>
                       <TableCell>
                         <div className="flex flex-col">

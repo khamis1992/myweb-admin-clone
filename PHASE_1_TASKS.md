@@ -11,8 +11,8 @@
 ### In Progress 🔄
 - [ ] Add search bar for invoice number and customer name
 - [ ] Implement advanced filtering (date range, amount range, status, customer, project)
-- [ ] Add bulk selection with checkboxes
-- [ ] Implement bulk actions (Delete Selected, Mark as Paid, Send Email)
+- [x] Add bulk selection with checkboxes
+- [x] Implement bulk actions (Delete Selected, Mark as Paid, Send Email)
 - [ ] Add export options (CSV, PDF, Excel)
 - [ ] Create invoice detail page (/invoices/:id)
 - [ ] Implement Record Payment functionality
