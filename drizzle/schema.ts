@@ -53,15 +53,30 @@ export const staffRoles = mysqlTable("staffRoles", {
 
 export const customers = mysqlTable("customers", {
   id: int("id").autoincrement().primaryKey(),
+  // Profile Tab
   company: varchar("company", { length: 255 }).notNull(),
   vatNumber: varchar("vatNumber", { length: 100 }),
   phone: varchar("phone", { length: 50 }),
   website: varchar("website", { length: 255 }),
+  groups: text("groups"), // JSON array of group IDs
+  currency: varchar("currency", { length: 10 }).default("USD"),
+  defaultLanguage: varchar("defaultLanguage", { length: 10 }).default("english"),
   address: text("address"),
   city: varchar("city", { length: 100 }),
   state: varchar("state", { length: 100 }),
   zipCode: varchar("zipCode", { length: 20 }),
   country: varchar("country", { length: 100 }),
+  // Billing & Shipping Tab
+  billingStreet: text("billingStreet"),
+  billingCity: varchar("billingCity", { length: 100 }),
+  billingState: varchar("billingState", { length: 100 }),
+  billingZip: varchar("billingZip", { length: 20 }),
+  billingCountry: varchar("billingCountry", { length: 100 }),
+  shippingStreet: text("shippingStreet"),
+  shippingCity: varchar("shippingCity", { length: 100 }),
+  shippingState: varchar("shippingState", { length: 100 }),
+  shippingZip: varchar("shippingZip", { length: 20 }),
+  shippingCountry: varchar("shippingCountry", { length: 100 }),
   active: boolean("active").default(true),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -102,13 +117,17 @@ export const customerGroupMembers = mysqlTable("customerGroupMembers", {
 export const projects = mysqlTable("projects", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
-  description: text("description"),
-  customerId: int("customerId").references(() => customers.id, { onDelete: "set null" }),
-  status: mysqlEnum("status", ["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).default("Not Started"),
-  startDate: date("startDate"),
+  customerId: int("customerId").references(() => customers.id, { onDelete: "set null" }).notNull(),
+  billingType: mysqlEnum("billingType", ["Fixed Rate", "Project Hours", "Task Hours"]).default("Fixed Rate").notNull(),
+  status: mysqlEnum("status", ["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).default("Not Started").notNull(),
+  totalRate: int("totalRate"), // in cents, for Fixed Rate
+  ratePerHour: int("ratePerHour"), // in cents, for hourly billing
+  estimatedHours: int("estimatedHours"), // in hundredths (e.g., 150 = 1.5 hours)
+  startDate: date("startDate").notNull(),
   deadline: date("deadline"),
-  billingType: mysqlEnum("billingType", ["Fixed Rate", "Project Hours", "Task Hours"]).default("Fixed Rate"),
-  totalRate: int("totalRate"), // Using int instead of decimal
+  tags: text("tags"), // JSON array
+  description: text("description"),
+  sendCreatedEmail: boolean("sendCreatedEmail").default(true),
   createdBy: int("createdBy").references(() => staff.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

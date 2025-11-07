@@ -247,18 +247,42 @@ export const appRouter = router({
     
     create: protectedProcedure
       .input(z.object({
+        // Profile Tab
         company: z.string(),
         vatNumber: z.string().optional(),
         phone: z.string().optional(),
         website: z.string().optional(),
+        groups: z.string().optional(),
+        currency: z.string().optional(),
+        defaultLanguage: z.string().optional(),
         address: z.string().optional(),
         city: z.string().optional(),
         state: z.string().optional(),
         zipCode: z.string().optional(),
         country: z.string().optional(),
+        // Billing & Shipping Tab
+        billingStreet: z.string().optional(),
+        billingCity: z.string().optional(),
+        billingState: z.string().optional(),
+        billingZip: z.string().optional(),
+        billingCountry: z.string().optional(),
+        shippingStreet: z.string().optional(),
+        shippingCity: z.string().optional(),
+        shippingState: z.string().optional(),
+        shippingZip: z.string().optional(),
+        shippingCountry: z.string().optional(),
+        // Contacts
+        contacts: z.array(z.object({
+          firstName: z.string(),
+          lastName: z.string(),
+          email: z.string(),
+          phone: z.string(),
+          position: z.string(),
+          isPrimary: z.boolean(),
+        })).optional(),
         active: z.boolean().optional(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         return await db.createCustomer(input);
       }),
     
@@ -345,22 +369,34 @@ export const appRouter = router({
     create: protectedProcedure
       .input(z.object({
         name: z.string(),
-        description: z.string().optional(),
-        customerId: z.number().optional(),
-        status: z.enum(["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).optional(),
-        startDate: z.string().optional(),
-        deadline: z.string().optional(),
-        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).optional(),
+        customerId: z.number(),
+        billingType: z.enum(["Fixed Rate", "Project Hours", "Task Hours"]).default("Fixed Rate"),
+        status: z.enum(["Not Started", "In Progress", "On Hold", "Cancelled", "Finished"]).default("Not Started"),
         totalRate: z.number().optional(),
+        ratePerHour: z.number().optional(),
+        estimatedHours: z.number().optional(),
+        startDate: z.string(),
+        deadline: z.string().optional(),
+        tags: z.string().optional(),
+        description: z.string().optional(),
+        sendCreatedEmail: z.boolean().optional(),
+        members: z.array(z.number()).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        const { startDate, deadline, ...data } = input;
-        return await db.createProject({
+        const { startDate, deadline, members, ...data } = input;
+        const projectId = await db.createProject({
           ...data,
-          ...(startDate && { startDate: new Date(startDate) }),
+          startDate: new Date(startDate),
           ...(deadline && { deadline: new Date(deadline) }),
           createdBy: ctx.user?.id,
         });
+        
+        // Handle members
+        if (members && members.length > 0) {
+          // TODO: Insert into projectMembers table
+        }
+        
+        return projectId;
       }),
     
     update: protectedProcedure
