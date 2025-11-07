@@ -22,6 +22,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { CustomerSelect } from "@/components/CustomerSelect";
 import { ProjectSelect } from "@/components/ProjectSelect";
+import { InvoiceItemsTable, InvoiceItem } from "@/components/InvoiceItemsTable";
 
 type FormType = 
   | "invoice" 
@@ -156,6 +157,7 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
   });
 
   const [formData, setFormData] = useState<any>({});
+  const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -235,18 +237,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                 onChange={(value) => setFormData({ ...formData, customerId: value })}
                 required
               />
-              <div>
-                <Label htmlFor="total">Total Amount</Label>
-                <Input
-                  id="total"
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={formData.total || ""}
-                  onChange={(e) => setFormData({ ...formData, total: parseFloat(e.target.value) })}
-                  required
-                />
-              </div>
+              <InvoiceItemsTable
+                items={invoiceItems}
+                onChange={setInvoiceItems}
+                onTotalChange={(total) => setFormData({ ...formData, total })}
+              />
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={formData.status || "Draft"} onValueChange={(value) => setFormData({ ...formData, status: value })}>
@@ -284,18 +279,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                 onChange={(value) => setFormData({ ...formData, customerId: value })}
                 required
               />
-              <div>
-                <Label htmlFor="total">Total Amount</Label>
-                <Input
-                  id="total"
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={formData.total || ""}
-                  onChange={(e) => setFormData({ ...formData, total: parseFloat(e.target.value) })}
-                  required
-                />
-              </div>
+              <InvoiceItemsTable
+                items={invoiceItems}
+                onChange={setInvoiceItems}
+                onTotalChange={(total) => setFormData({ ...formData, total })}
+              />
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={formData.status || "Draft"} onValueChange={(value) => setFormData({ ...formData, status: value })}>
@@ -333,18 +321,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                 onChange={(value) => setFormData({ ...formData, customerId: value })}
                 required
               />
-              <div>
-                <Label htmlFor="total">Total Amount</Label>
-                <Input
-                  id="total"
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={formData.total || ""}
-                  onChange={(e) => setFormData({ ...formData, total: parseFloat(e.target.value) })}
-                  required
-                />
-              </div>
+              <InvoiceItemsTable
+                items={invoiceItems}
+                onChange={setInvoiceItems}
+                onTotalChange={(total) => setFormData({ ...formData, total })}
+              />
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={formData.status || "Draft"} onValueChange={(value) => setFormData({ ...formData, status: value })}>

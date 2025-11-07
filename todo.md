@@ -396,3 +396,13 @@
 - [x] Update Task form to use ProjectSelect
 - [x] Update Ticket form to use CustomerSelect
 - [x] Test all smart selectors
+
+
+## Dynamic Invoice Items Table
+- [x] Create InvoiceItemsTable component with add/remove rows
+- [x] Add automatic calculation for subtotal, tax, and total
+- [x] Integrate items table into Invoice form
+- [x] Integrate items table into Estimate form
+- [x] Integrate items table into Proposal form
+- [x] Update backend to save items data
+- [x] Test items table functionality
