@@ -26,10 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, FileSignature, Calendar, DollarSign, Loader2 } from "lucide-react";
+import { Plus, FileSignature, Calendar, DollarSign, Loader2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { generateContractPDF } from "@/lib/pdfGenerator";
 
 export default function Contracts() {
   const [open, setOpen] = useState(false);
@@ -278,6 +279,7 @@ export default function Contracts() {
                   <TableHead>End Date</TableHead>
                   <TableHead>Duration</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -293,11 +295,26 @@ export default function Contracts() {
                       </TableCell>
                       <TableCell>{calculateDuration(contract.startDate, contract.endDate)}</TableCell>
                       <TableCell>{getStatusBadge(contract.startDate, contract.endDate)}</TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const customer = customers?.find((c: any) => c.id === contract.customerId);
+                            const customerName = customer ? customer.company : `Customer #${contract.customerId}`;
+                            generateContractPDF(contract, customerName);
+                            toast.success("PDF generated successfully");
+                          }}
+                        >
+                          <FileDown className="h-3 w-3 mr-1" />
+                          PDF
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                    <TableCell colSpan={8} className="text-center text-muted-foreground">
                       No contracts found
                     </TableCell>
                   </TableRow>

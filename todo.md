@@ -244,3 +244,8 @@
 - [ ] Run full parity verification again
 - [ ] Generate final parity report (100% target)
 - [ ] Create demo video showing full functionality
+
+
+## New Feature Request
+- [x] PDF generation for Contracts - professional contract export with formatting
+- [x] PDF generation for Documents - document metadata export

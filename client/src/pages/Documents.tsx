@@ -26,10 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, FileText, Download, Eye, Folder, Loader2 } from "lucide-react";
+import { Plus, FileText, Download, Eye, Folder, Loader2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { generateDocumentPDF } from "@/lib/pdfGenerator";
 
 export default function Documents() {
   const [open, setOpen] = useState(false);
@@ -344,6 +345,17 @@ export default function Documents() {
                             onClick={() => toast.info("Download functionality - would download file")}
                           >
                             <Download className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const relatedInfo = doc.customerId ? `Customer #${doc.customerId}` : doc.projectId ? `Project #${doc.projectId}` : undefined;
+                              generateDocumentPDF(doc, relatedInfo);
+                              toast.success("PDF generated successfully");
+                            }}
+                          >
+                            <FileDown className="h-3 w-3" />
                           </Button>
                         </div>
                       </TableCell>
