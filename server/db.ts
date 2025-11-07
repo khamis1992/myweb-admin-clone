@@ -646,3 +646,19 @@ export async function getSubscriptionPlans() {
   if (!db) return [];
   return await db.select().from(subscriptionPlans);
 }
+
+// =====================================================
+// LEAVE MANAGEMENT
+// =====================================================
+
+export async function getLeaveRequests() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(leaveRequests).orderBy(desc(leaveRequests.createdAt));
+}
+
+export async function getLeaveTypes() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(leaveTypes);
+}

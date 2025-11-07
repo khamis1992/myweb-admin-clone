@@ -696,6 +696,38 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getTimesheetsByStaff(input.staffId);
       }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        staffId: z.number(),
+        projectId: z.number().optional(),
+        taskId: z.number().optional(),
+        date: z.date(),
+        startTime: z.string(),
+        endTime: z.string(),
+        hours: z.number(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { timesheets } = await import("../drizzle/schema");
+        // Parse time strings to create timestamps
+        const dateStr = input.date.toISOString().split('T')[0];
+        const startTimestamp = new Date(`${dateStr}T${input.startTime}:00`);
+        const endTimestamp = new Date(`${dateStr}T${input.endTime}:00`);
+        
+        const result = await database.insert(timesheets).values({
+          staffId: input.staffId,
+          projectId: input.projectId,
+          taskId: input.taskId,
+          startTime: startTimestamp,
+          endTime: endTimestamp,
+          hours: Math.round(input.hours * 100), // Store as hundredths
+          description: input.description,
+        });
+        return { success: true, id: result[0].insertId };
+      }),
   }),
 
   // =====================================================
@@ -856,6 +888,66 @@ export const appRouter = router({
   subscriptionPlans: router({
     list: protectedProcedure.query(async () => {
       return await db.getSubscriptionPlans();
+    }),
+  }),
+
+  // =====================================================
+  // LEAVE MANAGEMENT
+  // =====================================================
+  leaveRequests: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getLeaveRequests();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        staffId: z.number(),
+        leaveTypeId: z.number(),
+        startDate: z.date(),
+        endDate: z.date(),
+        reason: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { leaveRequests } = await import("../drizzle/schema");
+        // Calculate number of days
+        const diffTime = Math.abs(input.endDate.getTime() - input.startDate.getTime());
+        const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        
+        const result = await database.insert(leaveRequests).values({
+          staffId: input.staffId,
+          leaveTypeId: input.leaveTypeId,
+          startDate: input.startDate,
+          endDate: input.endDate,
+          days: days,
+          reason: input.reason,
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { leaveRequests } = await import("../drizzle/schema");
+        // Validate status enum
+        const validStatus = ["Pending", "Approved", "Rejected"].includes(input.status) 
+          ? input.status as "Pending" | "Approved" | "Rejected"
+          : "Pending";
+        
+        await database.update(leaveRequests)
+          .set({ status: validStatus })
+          .where(eq(leaveRequests.id, input.id));
+        return { success: true };
+      }),
+  }),
+
+  leaveTypes: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getLeaveTypes();
     }),
   }),
 

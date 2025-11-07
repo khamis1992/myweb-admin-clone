@@ -197,8 +197,8 @@
 - [x] Subscriptions module - recurring billing, plans, customer subscriptions
 
 ### Phase 3: Time Management
-- [ ] Timesheets module - time entry, timer functionality, project tracking
-- [ ] Leave requests - create, approve, calendar view, balance tracking
+- [x] Timesheets module - time entry, timer functionality, project tracking
+- [x] Leave requests - create, approve, calendar view, balance tracking
 
 ### Phase 4: Document Management
 - [ ] Documents module - upload, organize, share, permissions
