@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
+import { usePermissions } from "@/hooks/usePermissions";
 import { LayoutDashboard, LogOut, PanelLeft, Users } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { CSSProperties, useEffect, useRef, useState } from "react";
@@ -36,21 +37,21 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/" },
-  { icon: CheckSquare, label: "Tasks", path: "/tasks" },
-  { icon: Briefcase, label: "Projects", path: "/projects" },
-  { icon: Calculator, label: "Accounting", path: "/accounting" },
-  { icon: TrendingUp, label: "Sales", path: "/sales" },
-  { icon: Users, label: "Customers", path: "/customers" },
-  { icon: UserPlus, label: "Leads", path: "/leads" },
-  { icon: Headphones, label: "Support", path: "/support" },
-  { icon: Clock, label: "Timesheets", path: "/timesheets" },
-  { icon: UserCheck, label: "HR Records", path: "/hr" },
-  { icon: FolderOpen, label: "Documents", path: "/documents" },
-  { icon: FileSignature, label: "Contracts", path: "/contracts" },
-  { icon: Repeat, label: "Subscriptions", path: "/subscriptions" },
-  { icon: BookOpen, label: "Knowledge Base", path: "/knowledge-base" },
-  { icon: Settings, label: "Setup", path: "/setup" },
+  { icon: LayoutDashboard, label: "Dashboard", path: "/", module: "dashboard" as const },
+  { icon: CheckSquare, label: "Tasks", path: "/tasks", module: "tasks" as const },
+  { icon: Briefcase, label: "Projects", path: "/projects", module: "projects" as const },
+  { icon: Calculator, label: "Accounting", path: "/accounting", module: null },
+  { icon: TrendingUp, label: "Sales", path: "/sales", module: null },
+  { icon: Users, label: "Customers", path: "/customers", module: "customers" as const },
+  { icon: UserPlus, label: "Leads", path: "/leads", module: "leads" as const },
+  { icon: Headphones, label: "Support", path: "/support", module: "tickets" as const },
+  { icon: Clock, label: "Timesheets", path: "/timesheets", module: "timesheets" as const },
+  { icon: UserCheck, label: "HR Records", path: "/hr", module: "staff" as const },
+  { icon: FolderOpen, label: "Documents", path: "/documents", module: "documents" as const },
+  { icon: FileSignature, label: "Contracts", path: "/contracts", module: "contracts" as const },
+  { icon: Repeat, label: "Subscriptions", path: "/subscriptions", module: "subscriptions" as const },
+  { icon: BookOpen, label: "Knowledge Base", path: "/knowledge-base", module: "knowledgeBase" as const },
+  { icon: Settings, label: "Setup", path: "/setup", module: "setup" as const },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -137,6 +138,7 @@ function DashboardLayoutContent({
   setSidebarWidth,
 }: DashboardLayoutContentProps) {
   const { user, logout } = useAuth();
+  const { canAccessModule, isAdmin } = usePermissions();
   const [location, setLocation] = useLocation();
   const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === "collapsed";
@@ -144,6 +146,14 @@ function DashboardLayoutContent({
   const sidebarRef = useRef<HTMLDivElement>(null);
   const activeMenuItem = menuItems.find(item => item.path === location);
   const isMobile = useIsMobile();
+  
+  // Filter menu items based on permissions
+  const visibleMenuItems = menuItems.filter(item => {
+    // If no module specified or user is admin, show the item
+    if (!item.module || isAdmin) return true;
+    // Check if user has permission to access the module
+    return canAccessModule(item.module);
+  });
 
   useEffect(() => {
     if (isCollapsed) {
@@ -230,7 +240,7 @@ function DashboardLayoutContent({
 
           <SidebarContent className="gap-0">
             <SidebarMenu className="px-2 py-1">
-              {menuItems.map(item => {
+              {visibleMenuItems.map(item => {
                 const isActive = location === item.path;
                 return (
                   <SidebarMenuItem key={item.path}>

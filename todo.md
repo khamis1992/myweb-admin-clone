@@ -256,4 +256,7 @@
 - [x] Permission system with module-level access control
 - [x] Role assignment to users (User Roles page)
 - [x] Permission utilities and hooks (hasPermission, canAccessModule)
-- [ ] UI updates to show/hide modules based on permissions (next step)
+- [x] UI updates to show/hide modules based on permissions
+  - [x] Integrate permission checks into DashboardLayout sidebar
+  - [x] Add permission-based route protection with ProtectedRoute component
+  - [x] Test RBAC UI integration

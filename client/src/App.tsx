@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Tasks from "./pages/Tasks";
 import Projects from "./pages/Projects";
@@ -36,31 +37,54 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/tasks"} component={Tasks} />
-      <Route path={"/projects"} component={Projects} />
-      <Route path={"/customers"} component={Customers} />
+      <Route path={"/tasks"}>
+        <ProtectedRoute module="tasks"><Tasks /></ProtectedRoute>
+      </Route>
+      <Route path={"/projects"}>
+        <ProtectedRoute module="projects"><Projects /></ProtectedRoute>
+      </Route>
+      <Route path={"/customers"}>
+        <ProtectedRoute module="customers"><Customers /></ProtectedRoute>
+      </Route>
       <Route path={"/customer-groups"} component={CustomerGroups} />
       <Route path={"/invoices"} component={Invoices} />
-      <Route path={"/tickets"} component={Tickets} />
-      <Route path={"/leads"} component={Leads} />
-      <Route path={"/estimates"} component={Estimates} />
+      <Route path="/tickets">
+        <ProtectedRoute module="tickets"><Tickets /></ProtectedRoute>
+      </Route>      <Route path="/leads">
+        <ProtectedRoute module="leads"><Leads /></ProtectedRoute>
+      </Route>      <Route path={"/estimates"} component={Estimates} />
       <Route path={"/proposals"} component={Proposals} />
       <Route path={"/payments"} component={Payments} />
       <Route path="/credit-notes" component={CreditNotes} />
       <Route path="/items" component={Items} />
       <Route path="/expenses" component={Expenses} />
-      <Route path="/subscriptions" component={Subscriptions} />
-      <Route path="/timesheets" component={Timesheets} />
+      <Route path="/subscriptions">
+        <ProtectedRoute module="subscriptions"><Subscriptions /></ProtectedRoute>
+      </Route>
+      <Route path="/timesheets">
+        <ProtectedRoute module="timesheets"><Timesheets /></ProtectedRoute>
+      </Route>
       <Route path="/leave-requests" component={LeaveRequests} />
-      <Route path="/documents" component={Documents} />
-      <Route path="/contracts" component={Contracts} />
-      <Route path="/knowledge-base" component={KnowledgeBase} />
+      <Route path="/documents">
+        <ProtectedRoute module="documents"><Documents /></ProtectedRoute>
+      </Route>
+      <Route path="/contracts">
+        <ProtectedRoute module="contracts"><Contracts /></ProtectedRoute>
+      </Route>
+      <Route path="/knowledge-base">
+        <ProtectedRoute module="knowledgeBase"><KnowledgeBase /></ProtectedRoute>
+      </Route>
       <Route path="/utilities" component={Utilities} />
       <Route path="/reports" component={Reports} />
-      <Route path="/setup" component={Setup} />
-      <Route path="/roles" component={Roles} />
-      <Route path="/user-roles" component={UserRoles} />
-      <Route path={"/staff"} component={Staff} />
+      <Route path="/setup">
+        <ProtectedRoute module="setup"><Setup /></ProtectedRoute>
+      </Route>
+      <Route path="/roles">
+        <ProtectedRoute module="roles"><Roles /></ProtectedRoute>
+      </Route>
+      <Route path="/user-roles" component={UserRoles} />      <Route path="/staff">
+        <ProtectedRoute module="staff"><Staff /></ProtectedRoute>
+      </Route>
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
