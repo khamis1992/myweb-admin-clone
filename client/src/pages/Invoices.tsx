@@ -45,6 +45,14 @@ interface LineItem {
 export default function Invoices() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [amountMin, setAmountMin] = useState("");
+  const [amountMax, setAmountMax] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [selectedProject, setSelectedProject] = useState("");
   const [formData, setFormData] = useState({
     customerId: "",
     invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
@@ -65,9 +73,56 @@ export default function Invoices() {
     { item: "", description: "", quantity: 1, rate: 0, tax: 0, amount: 0 },
   ]);
 
-  const { data: invoices, isLoading } = trpc.invoices.list.useQuery(
+  const { data: allInvoices, isLoading } = trpc.invoices.list.useQuery(
     statusFilter ? { status: statusFilter } : undefined
   );
+  
+  // Apply client-side filtering
+  const invoices = allInvoices?.filter((invoice: any) => {
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      const matchesNumber = invoice.number?.toLowerCase().includes(query);
+      const matchesCustomer = invoice.customerName?.toLowerCase().includes(query);
+      if (!matchesNumber && !matchesCustomer) return false;
+    }
+    
+    // Date range filter
+    if (dateFrom && invoice.date) {
+      const invoiceDate = new Date(invoice.date);
+      const fromDate = new Date(dateFrom);
+      if (invoiceDate < fromDate) return false;
+    }
+    if (dateTo && invoice.date) {
+      const invoiceDate = new Date(invoice.date);
+      const toDate = new Date(dateTo);
+      if (invoiceDate > toDate) return false;
+    }
+    
+    // Amount range filter
+    if (amountMin && invoice.total) {
+      const minAmount = parseFloat(amountMin) * 100; // Convert to cents
+      if (invoice.total < minAmount) return false;
+    }
+    if (amountMax && invoice.total) {
+      const maxAmount = parseFloat(amountMax) * 100; // Convert to cents
+      if (invoice.total > maxAmount) return false;
+    }
+    
+    // Customer filter
+    if (selectedCustomer && selectedCustomer !== "all") {
+      if (invoice.customerId?.toString() !== selectedCustomer) return false;
+    }
+    
+    // Project filter
+    if (selectedProject) {
+      const query = selectedProject.toLowerCase();
+      const matchesProject = invoice.projectName?.toLowerCase().includes(query);
+      if (!matchesProject) return false;
+    }
+    
+    return true;
+  });
   const { data: stats } = trpc.invoices.stats.useQuery();
   const { data: customers } = trpc.customers.list.useQuery();
   const utils = trpc.useUtils();
@@ -344,6 +399,104 @@ export default function Invoices() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Search and Filters */}
+            <div className="space-y-4 mb-6">
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <Input
+                    placeholder="Search by invoice number or customer name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                >
+                  {showAdvancedFilters ? "Hide" : "Show"} Filters
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setDateFrom("");
+                    setDateTo("");
+                    setAmountMin("");
+                    setAmountMax("");
+                    setSelectedCustomer("");
+                    setSelectedProject("");
+                    setStatusFilter(null);
+                  }}
+                >
+                  Clear All
+                </Button>
+              </div>
+
+              {showAdvancedFilters && (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-4 bg-muted/50 rounded-lg">
+                  <div>
+                    <Label>Date From</Label>
+                    <Input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setDateFrom(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Date To</Label>
+                    <Input
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setDateTo(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Min Amount</Label>
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      value={amountMin}
+                      onChange={(e) => setAmountMin(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Max Amount</Label>
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      value={amountMax}
+                      onChange={(e) => setAmountMax(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Customer</Label>
+                    <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All customers" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All customers</SelectItem>
+                        {customers?.map((customer) => (
+                          <SelectItem key={customer.id} value={customer.id.toString()}>
+                            {customer.company}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Project</Label>
+                    <Input
+                      placeholder="Project name"
+                      value={selectedProject}
+                      onChange={(e) => setSelectedProject(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
             {isLoading ? (
               <div className="text-center py-8">Loading invoices...</div>
             ) : !invoices || invoices.length === 0 ? (
