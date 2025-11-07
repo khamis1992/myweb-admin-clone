@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS taskFollowers (id INT AUTO_INCREMENT PRIMARY KEY, taskId INT NOT NULL, staffId INT NOT NULL, createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (taskId) REFERENCES tasks(id) ON DELETE CASCADE, FOREIGN KEY (staffId) REFERENCES staff(id) ON DELETE CASCADE, UNIQUE KEY unique_task_follower (taskId, staffId))",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 45UAXjkyWC5bGL4.e1cb4ca04e7d --database NmaeiuEanvzETwMHyV64kD --execute CREATE TABLE IF NOT EXISTS taskFollowers (id INT AUTO_INCREMENT PRIMARY KEY, taskId INT NOT NULL, staffId INT NOT NULL, createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (taskId) REFERENCES tasks(id) ON DELETE CASCADE, FOREIGN KEY (staffId) REFERENCES staff(id) ON DELETE CASCADE, UNIQUE KEY unique_task_follower (taskId, staffId))",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 289
+}

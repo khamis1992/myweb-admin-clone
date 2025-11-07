@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE customers ADD COLUMN IF NOT EXISTS shippingStreet TEXT, ADD COLUMN IF NOT EXISTS shippingCity VARCHAR(100), ADD COLUMN IF NOT EXISTS shippingState VARCHAR(100), ADD COLUMN IF NOT EXISTS shippingZip VARCHAR(20), ADD COLUMN IF NOT EXISTS shippingCountry VARCHAR(100)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 45UAXjkyWC5bGL4.e1cb4ca04e7d --database NmaeiuEanvzETwMHyV64kD --execute ALTER TABLE customers ADD COLUMN IF NOT EXISTS shippingStreet TEXT, ADD COLUMN IF NOT EXISTS shippingCity VARCHAR(100), ADD COLUMN IF NOT EXISTS shippingState VARCHAR(100), ADD COLUMN IF NOT EXISTS shippingZip VARCHAR(20), ADD COLUMN IF NOT EXISTS shippingCountry VARCHAR(100)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1663
+}

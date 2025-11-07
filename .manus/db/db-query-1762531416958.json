@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE projects ADD COLUMN IF NOT EXISTS billingType VARCHAR(20) DEFAULT 'Fixed', ADD COLUMN IF NOT EXISTS projectRate INT DEFAULT 0, ADD COLUMN IF NOT EXISTS projectRatePerHour INT DEFAULT 0, ADD COLUMN IF NOT EXISTS estimatedHours INT DEFAULT 0, ADD COLUMN IF NOT EXISTS sendCreatedEmail BOOLEAN DEFAULT true, ADD COLUMN IF NOT EXISTS members TEXT",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 45UAXjkyWC5bGL4.e1cb4ca04e7d --database NmaeiuEanvzETwMHyV64kD --execute ALTER TABLE projects ADD COLUMN IF NOT EXISTS billingType VARCHAR(20) DEFAULT 'Fixed', ADD COLUMN IF NOT EXISTS projectRate INT DEFAULT 0, ADD COLUMN IF NOT EXISTS projectRatePerHour INT DEFAULT 0, ADD COLUMN IF NOT EXISTS estimatedHours INT DEFAULT 0, ADD COLUMN IF NOT EXISTS sendCreatedEmail BOOLEAN DEFAULT true, ADD COLUMN IF NOT EXISTS members TEXT",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1606
+}

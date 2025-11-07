@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE tasks ADD COLUMN IF NOT EXISTS relatedTo VARCHAR(50), ADD COLUMN IF NOT EXISTS relatedId INT, ADD COLUMN IF NOT EXISTS hourlyRate INT DEFAULT 0, ADD COLUMN IF NOT EXISTS repeatEvery INT, ADD COLUMN IF NOT EXISTS repeatType VARCHAR(20), ADD COLUMN IF NOT EXISTS repeatUntil DATE, ADD COLUMN IF NOT EXISTS tags TEXT, ADD COLUMN IF NOT EXISTS billable BOOLEAN DEFAULT false, ADD COLUMN IF NOT EXISTS isPublic BOOLEAN DEFAULT false",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 45UAXjkyWC5bGL4.e1cb4ca04e7d --database NmaeiuEanvzETwMHyV64kD --execute ALTER TABLE tasks ADD COLUMN IF NOT EXISTS relatedTo VARCHAR(50), ADD COLUMN IF NOT EXISTS relatedId INT, ADD COLUMN IF NOT EXISTS hourlyRate INT DEFAULT 0, ADD COLUMN IF NOT EXISTS repeatEvery INT, ADD COLUMN IF NOT EXISTS repeatType VARCHAR(20), ADD COLUMN IF NOT EXISTS repeatUntil DATE, ADD COLUMN IF NOT EXISTS tags TEXT, ADD COLUMN IF NOT EXISTS billable BOOLEAN DEFAULT false, ADD COLUMN IF NOT EXISTS isPublic BOOLEAN DEFAULT false",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2441
+}
