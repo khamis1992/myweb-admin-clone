@@ -319,3 +319,12 @@
 - [x] Update db.ts - createTask and updateTask functions already exist
 - [x] Update db.ts - createProject and updateProject functions already exist
 - [x] All mutations ready for testing
+
+
+## Task Assignees & Followers Implementation
+- [x] Add taskAssignees inserts to tasks create mutation
+- [x] Add taskFollowers inserts to tasks create mutation
+- [x] Add taskAssignees updates to tasks update mutation (clear old + insert new)
+- [x] Add taskFollowers updates to tasks update mutation (clear old + insert new)
+- [x] Create helper functions in db.ts (addTaskAssignees, addTaskFollowers, replaceTaskAssignees, replaceTaskFollowers)
+- [x] All functionality implemented and ready for testing

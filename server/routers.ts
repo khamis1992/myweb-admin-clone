@@ -474,24 +474,26 @@ export const appRouter = router({
       }))
       .mutation(async ({ input, ctx }) => {
         const { startDate, dueDate, assignedTo, followers, ...data } = input;
-        const taskId = await db.createTask({
+        const result = await db.createTask({
           ...data,
           startDate: new Date(startDate),
           ...(dueDate && { dueDate: new Date(dueDate) }),
           createdBy: ctx.user?.id,
         });
         
+        const taskId = Number((result as any).insertId);
+        
         // Handle assignees
         if (assignedTo && assignedTo.length > 0) {
-          // TODO: Insert into taskAssignees table
+          await db.addTaskAssignees(taskId, assignedTo);
         }
         
         // Handle followers
         if (followers && followers.length > 0) {
-          // TODO: Insert into taskFollowers table
+          await db.addTaskFollowers(taskId, followers);
         }
         
-        return taskId;
+        return { id: taskId, success: true };
       }),
     
     update: protectedProcedure
@@ -511,14 +513,27 @@ export const appRouter = router({
         billable: z.boolean().optional(),
         isPublic: z.boolean().optional(),
         status: z.enum(["Not Started", "In Progress", "Testing", "Awaiting Feedback", "Complete"]).optional(),
+        assignedTo: z.array(z.number()).optional(),
+        followers: z.array(z.number()).optional(),
       }))
       .mutation(async ({ input }) => {
-        const { id, startDate, dueDate, ...data } = input;
+        const { id, startDate, dueDate, assignedTo, followers, ...data } = input;
         await db.updateTask(id, {
           ...data,
           ...(startDate && { startDate: new Date(startDate) }),
           ...(dueDate && { dueDate: new Date(dueDate) }),
         });
+        
+        // Update assignees if provided
+        if (assignedTo !== undefined) {
+          await db.replaceTaskAssignees(id, assignedTo);
+        }
+        
+        // Update followers if provided
+        if (followers !== undefined) {
+          await db.replaceTaskFollowers(id, followers);
+        }
+        
         return { success: true };
       }),
     

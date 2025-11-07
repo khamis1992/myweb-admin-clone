@@ -1,7 +1,7 @@
 import { eq, and, desc, asc, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
-  InsertUser, users, staff, customers, customerContacts, projects, tasks,
+  InsertUser, users, staff, customers, customerContacts, projects, tasks, taskAssignees, taskFollowers,
   invoices, invoiceItems, estimates, estimateItems, proposals, payments,
   tickets, ticketReplies, timesheets, documents, contracts, leads,
   subscriptions, subscriptionPlans, kbArticles, roles, staffRoles, taxRates, items, ticketDepartments,
@@ -734,4 +734,57 @@ export async function getUserRoles() {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(staffRoles).orderBy(desc(staffRoles.createdAt));
+}
+
+
+// =====================================================
+// TASK ASSIGNEES & FOLLOWERS MANAGEMENT
+// =====================================================
+
+export async function addTaskAssignees(taskId: number, staffIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const values = staffIds.map(staffId => ({ taskId, staffId }));
+  if (values.length > 0) {
+    await db.insert(taskAssignees).values(values);
+  }
+}
+
+export async function addTaskFollowers(taskId: number, staffIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const values = staffIds.map(staffId => ({ taskId, staffId }));
+  if (values.length > 0) {
+    await db.insert(taskFollowers).values(values);
+  }
+}
+
+export async function replaceTaskAssignees(taskId: number, staffIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Delete existing assignees
+  await db.delete(taskAssignees).where(eq(taskAssignees.taskId, taskId));
+  
+  // Insert new assignees
+  if (staffIds.length > 0) {
+    const values = staffIds.map(staffId => ({ taskId, staffId }));
+    await db.insert(taskAssignees).values(values);
+  }
+}
+
+export async function replaceTaskFollowers(taskId: number, staffIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Delete existing followers
+  await db.delete(taskFollowers).where(eq(taskFollowers.taskId, taskId));
+  
+  // Insert new followers
+  if (staffIds.length > 0) {
+    const values = staffIds.map(staffId => ({ taskId, staffId }));
+    await db.insert(taskFollowers).values(values);
+  }
 }
