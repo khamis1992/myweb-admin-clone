@@ -328,3 +328,25 @@
 - [x] Add taskFollowers updates to tasks update mutation (clear old + insert new)
 - [x] Create helper functions in db.ts (addTaskAssignees, addTaskFollowers, replaceTaskAssignees, replaceTaskFollowers)
 - [x] All functionality implemented and ready for testing
+
+
+## Dashboard Parity with Original Application
+- [ ] Research original dashboard layout and widgets
+- [ ] Add missing statistics cards (Revenue, Expenses, etc.)
+- [ ] Implement recent activity feed with real data
+- [ ] Add quick actions section with proper navigation
+- [ ] Add charts and graphs (revenue chart, task completion, etc.)
+- [ ] Implement dashboard customization functionality
+- [ ] Add notifications panel
+- [ ] Test all dashboard features
+
+
+## Dashboard Enhancement - 100% Parity
+- [x] Add 5 new statistics widgets (Estimates, Proposals, Leads, Staff, Revenue)
+- [x] Update getDashboardStats to include all new statistics
+- [x] Add expenses table to imports in db.ts
+- [x] Create getRecentActivity function in db.ts
+- [x] Add recentActivity endpoint to dashboard router
+- [x] Update Recent Activity section to show actual data from database
+- [x] Test dashboard with all 10 widgets
+- [x] Verify Recent Activity displays correctly

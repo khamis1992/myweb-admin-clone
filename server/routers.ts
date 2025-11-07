@@ -105,6 +105,10 @@ export const appRouter = router({
       return await db.getDashboardStats();
     }),
     
+    recentActivity: protectedProcedure.query(async () => {
+      return await db.getRecentActivity(10);
+    }),
+    
     // Get all presets for the current user
     getPresets: protectedProcedure.query(async ({ ctx }) => {
       const presets = await db.getDashboardPresets(ctx.user.id);

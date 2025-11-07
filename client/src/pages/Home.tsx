@@ -2,7 +2,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle } from "lucide-react";
+import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle, FileCheck, FileSignature, UserPlus, UsersRound, DollarSign } from "lucide-react";
 import { useState, useEffect } from "react";
 import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 import {
@@ -92,6 +92,46 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     bgColor: "bg-red-100",
     getValue: (stats) => stats?.openTickets || 0,
   },
+  {
+    id: "totalEstimates",
+    title: "Total Estimates",
+    icon: FileCheck,
+    color: "text-cyan-600",
+    bgColor: "bg-cyan-100",
+    getValue: (stats) => stats?.totalEstimates || 0,
+  },
+  {
+    id: "totalProposals",
+    title: "Total Proposals",
+    icon: FileSignature,
+    color: "text-indigo-600",
+    bgColor: "bg-indigo-100",
+    getValue: (stats) => stats?.totalProposals || 0,
+  },
+  {
+    id: "totalLeads",
+    title: "Total Leads",
+    icon: UserPlus,
+    color: "text-pink-600",
+    bgColor: "bg-pink-100",
+    getValue: (stats) => stats?.totalLeads || 0,
+  },
+  {
+    id: "totalStaff",
+    title: "Total Staff",
+    icon: UsersRound,
+    color: "text-teal-600",
+    bgColor: "bg-teal-100",
+    getValue: (stats) => stats?.totalStaff || 0,
+  },
+  {
+    id: "totalRevenue",
+    title: "Total Revenue",
+    icon: DollarSign,
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-100",
+    getValue: (stats) => stats?.totalRevenue || 0,
+  },
 ];
 
 const tourSteps: Step[] = [
@@ -178,6 +218,7 @@ export default function Home() {
   const { data: presets, isLoading: presetsLoading } = trpc.dashboard.getPresets.useQuery();
   const { data: defaultPreset } = trpc.dashboard.getDefaultPreset.useQuery();
   const { data: userPrefs } = trpc.preferences.get.useQuery();
+  const { data: recentActivity, isLoading: activityLoading } = trpc.dashboard.recentActivity.useQuery();
   const utils = trpc.useUtils();
 
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
@@ -468,9 +509,26 @@ export default function Home() {
               <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                No recent activity to display.
-              </p>
+              {activityLoading ? (
+                <p className="text-sm text-muted-foreground">Loading...</p>
+              ) : recentActivity && recentActivity.length > 0 ? (
+                <div className="space-y-3">
+                  {recentActivity.map((activity: any) => (
+                    <div key={activity.id} className="flex items-start gap-3 text-sm">
+                      <div className="flex-1">
+                        <p className="font-medium">{activity.action}</p>
+                        <p className="text-muted-foreground text-xs">
+                          {activity.module} • {new Date(activity.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No recent activity to display.
+                </p>
+              )}
             </CardContent>
           </Card>
 
