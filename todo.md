@@ -249,3 +249,11 @@
 ## New Feature Request
 - [x] PDF generation for Contracts - professional contract export with formatting
 - [x] PDF generation for Documents - document metadata export
+
+
+## New Feature: Role-Based Access Control (RBAC)
+- [x] Roles management page with CRUD operations
+- [x] Permission system with module-level access control
+- [x] Role assignment to users (User Roles page)
+- [x] Permission utilities and hooks (hasPermission, canAccessModule)
+- [ ] UI updates to show/hide modules based on permissions (next step)

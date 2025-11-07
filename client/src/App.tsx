@@ -27,6 +27,8 @@ import KnowledgeBase from "./pages/KnowledgeBase";
 import Utilities from "./pages/Utilities";
 import Reports from "./pages/Reports";
 import Setup from "./pages/Setup";
+import Roles from "./pages/Roles";
+import UserRoles from "./pages/UserRoles";
 import Staff from "./pages/Staff";
 
 function Router() {
@@ -56,6 +58,8 @@ function Router() {
       <Route path="/utilities" component={Utilities} />
       <Route path="/reports" component={Reports} />
       <Route path="/setup" component={Setup} />
+      <Route path="/roles" component={Roles} />
+      <Route path="/user-roles" component={UserRoles} />
       <Route path={"/staff"} component={Staff} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

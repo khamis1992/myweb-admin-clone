@@ -777,12 +777,6 @@ export const appRouter = router({
       }),
   }),
 
-  roles: router({
-    list: protectedProcedure.query(async () => {
-      return await db.getAllRoles();
-    }),
-  }),
-
   taxRates: router({
     list: protectedProcedure.query(async () => {
       return await db.getAllTaxRates();
@@ -1053,6 +1047,94 @@ export const appRouter = router({
           isPublic: input.visibility === 'public',
         });
         return { success: true, id: result[0].insertId };
+      }),
+  }),
+
+  // =====================================================
+  // ROLES & PERMISSIONS
+  // =====================================================
+  roles: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getRoles();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string(),
+        description: z.string().optional(),
+        permissions: z.array(z.string()),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { roles } = await import("../drizzle/schema");
+        const result = await database.insert(roles).values({
+          name: input.name,
+          description: input.description,
+          permissions: JSON.stringify(input.permissions),
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string(),
+        description: z.string().optional(),
+        permissions: z.array(z.string()),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { roles } = await import("../drizzle/schema");
+        await database.update(roles).set({
+          name: input.name,
+          description: input.description,
+          permissions: JSON.stringify(input.permissions),
+        }).where(eq(roles.id, input.id));
+        return { success: true };
+      }),
+    delete: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { roles } = await import("../drizzle/schema");
+        await database.delete(roles).where(eq(roles.id, input.id));
+        return { success: true };
+      }),
+  }),
+
+  // User Role Assignments
+  userRoles: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getUserRoles();
+    }),
+    assign: protectedProcedure
+      .input(z.object({
+        staffId: z.number(),
+        roleId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { staffRoles } = await import("../drizzle/schema");
+        const result = await database.insert(staffRoles).values({
+          staffId: input.staffId,
+          roleId: input.roleId,
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+    remove: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { staffRoles } = await import("../drizzle/schema");
+        await database.delete(staffRoles).where(eq(staffRoles.id, input.id));
+        return { success: true };
       }),
   }),
 

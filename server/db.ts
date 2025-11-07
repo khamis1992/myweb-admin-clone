@@ -4,7 +4,7 @@ import {
   InsertUser, users, staff, customers, customerContacts, projects, tasks,
   invoices, invoiceItems, estimates, estimateItems, proposals, payments,
   tickets, ticketReplies, timesheets, documents, contracts, leads,
-  subscriptions, subscriptionPlans, kbArticles, roles, taxRates, items, ticketDepartments,
+  subscriptions, subscriptionPlans, kbArticles, roles, staffRoles, taxRates, items, ticketDepartments,
   ticketServices, leaveTypes, leaveRequests, departments, customerGroups,
   tags, settings, emailTemplates, notifications, activityLog, dashboardPresets, userPreferences,
   InsertStaff, InsertCustomer, InsertProject, InsertTask, InsertInvoice, InsertTicket
@@ -691,4 +691,20 @@ export async function getKnowledgeBaseArticles() {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(kbArticles).orderBy(desc(kbArticles.createdAt));
+}
+
+// =====================================================
+// ROLES & PERMISSIONS
+// =====================================================
+
+export async function getRoles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(roles).orderBy(desc(roles.createdAt));
+}
+
+export async function getUserRoles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(staffRoles).orderBy(desc(staffRoles.createdAt));
 }
