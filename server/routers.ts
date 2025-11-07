@@ -6,7 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import { notifications } from "../drizzle/schema";
-import { eq, and, desc } from "drizzle-orm";;
+import { eq, and, desc, or, sql } from "drizzle-orm";
 
 export const appRouter = router({
   notifications: router({
@@ -1194,6 +1194,56 @@ export const appRouter = router({
         totalBudgetedAmount,
       };
     }),
+  }),
+
+  // =====================================================
+  // AUDIT TRAIL
+  // =====================================================
+  audit: router({
+    list: protectedProcedure
+      .input(z.object({
+        search: z.string().optional(),
+        action: z.string().optional(),
+        module: z.string().optional(),
+        limit: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        const database = await getDb();
+        if (!database) return [];
+        
+        const { auditLogs } = await import("../drizzle/schema");
+        
+        let query = database.select().from(auditLogs);
+        
+        // Apply filters
+        const conditions = [];
+        if (input.search) {
+          // Search in userName, entityName, or description
+          conditions.push(
+            or(
+              sql`${auditLogs.userName} LIKE ${`%${input.search}%`}`,
+              sql`${auditLogs.entityName} LIKE ${`%${input.search}%`}`,
+              sql`${auditLogs.description} LIKE ${`%${input.search}%`}`
+            )
+          );
+        }
+        if (input.action) {
+          conditions.push(eq(auditLogs.action, input.action as any));
+        }
+        if (input.module) {
+          conditions.push(eq(auditLogs.module, input.module));
+        }
+        
+        if (conditions.length > 0) {
+          query = query.where(and(...conditions)) as any;
+        }
+        
+        const result = await query
+          .orderBy(desc(auditLogs.createdAt))
+          .limit(input.limit || 100);
+        
+        return result;
+      }),
   }),
 
 });

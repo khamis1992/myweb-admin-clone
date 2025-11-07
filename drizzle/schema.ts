@@ -821,3 +821,28 @@ export const accountingSettings = mysqlTable("accountingSettings", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+
+// =====================================================
+// AUDIT TRAIL
+// =====================================================
+
+export const auditLogs = mysqlTable("auditLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(), // User who performed the action
+  userName: varchar("userName", { length: 255 }), // Cached user name for performance
+  action: mysqlEnum("action", ["CREATE", "UPDATE", "DELETE", "VIEW", "LOGIN", "LOGOUT", "EXPORT", "IMPORT"]).notNull(),
+  module: varchar("module", { length: 100 }).notNull(), // e.g., "accounting", "invoices", "users"
+  entityType: varchar("entityType", { length: 100 }), // e.g., "invoice", "payment", "user"
+  entityId: int("entityId"), // ID of the affected entity
+  entityName: varchar("entityName", { length: 255 }), // Name/title of the entity for quick reference
+  oldValues: text("oldValues"), // JSON string of old values (for UPDATE/DELETE)
+  newValues: text("newValues"), // JSON string of new values (for CREATE/UPDATE)
+  ipAddress: varchar("ipAddress", { length: 45 }), // IPv4 or IPv6
+  userAgent: text("userAgent"), // Browser/client info
+  description: text("description"), // Human-readable description
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = typeof auditLogs.$inferInsert;

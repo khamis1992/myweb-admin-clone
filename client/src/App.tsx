@@ -45,6 +45,7 @@ import Budget from "./pages/accounting/Budget";
 import Registers from "./pages/accounting/Registers";
 import AccountingReports from "./pages/accounting/AccountingReports";
 import AccountingSettings from "./pages/accounting/AccountingSettings";
+import AuditTrail from "./pages/AuditTrail";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -114,6 +115,7 @@ function Router() {
       <Route path="/accounting/registers" component={Registers} />
       <Route path="/accounting/reports" component={AccountingReports} />
       <Route path="/accounting/settings" component={AccountingSettings} />
+      <Route path="/audit-trail" component={AuditTrail} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -33,7 +33,7 @@ import {
   CheckSquare, Briefcase, Calculator, TrendingUp, Headphones,
   Clock, FileText, FileSignature, UserPlus, Repeat, BookOpen, Settings,
   Receipt, CreditCard, StickyNote, Package, UserCheck, Calendar,
-  FolderOpen, DollarSign
+  FolderOpen, DollarSign, Shield
 } from "lucide-react";
 
 const menuItems = [
@@ -51,6 +51,7 @@ const menuItems = [
   { icon: FileSignature, label: "Contracts", path: "/contracts", module: "contracts" as const },
   { icon: Repeat, label: "Subscriptions", path: "/subscriptions", module: "subscriptions" as const },
   { icon: BookOpen, label: "Knowledge Base", path: "/knowledge-base", module: "knowledgeBase" as const },
+  { icon: Shield, label: "Audit Trail", path: "/audit-trail", module: null },
   { icon: Settings, label: "Setup", path: "/setup", module: "setup" as const },
 ];
 
