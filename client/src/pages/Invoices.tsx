@@ -247,13 +247,13 @@ export default function Invoices() {
                 <TableBody>
                   {invoices.map((invoice) => (
                     <TableRow key={invoice.id}>
-                      <TableCell className="font-medium">{invoice.invoiceNumber}</TableCell>
+                      <TableCell className="font-medium">{invoice.number}</TableCell>
                       <TableCell>{invoice.customerId}</TableCell>
-                      <TableCell>{new Date(invoice.invoiceDate).toLocaleDateString()}</TableCell>
-                      <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
-                      <TableCell>{formatCurrency(invoice.total)}</TableCell>
+                      <TableCell>{invoice.date ? new Date(invoice.date).toLocaleDateString() : 'N/A'}</TableCell>
+                      <TableCell>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'N/A'}</TableCell>
+                      <TableCell>{formatCurrency(invoice.total || 0)}</TableCell>
                       <TableCell>
-                        <Badge variant={invoice.status === "paid" ? "default" : "secondary"}>
+                        <Badge variant={invoice.status === "Paid" ? "default" : "secondary"}>
                           {invoice.status}
                         </Badge>
                       </TableCell>
