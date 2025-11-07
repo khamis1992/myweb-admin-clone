@@ -1,23 +1,6 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -28,69 +11,71 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
+import { Plus, Edit, Trash2, Send } from "lucide-react";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, FileText, Eye, Send, Download, FileDown, Calendar, X, TrendingUp, BarChart3 } from "lucide-react";
-import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { exportInvoiceToPDF, exportInvoicesToCSV } from "@/lib/invoiceExport";
 
-const STATUS_COLORS = {
-  draft: "bg-gray-500",
-  sent: "bg-blue-500",
-  paid: "bg-green-500",
-  overdue: "bg-red-500",
-  cancelled: "bg-gray-400",
-};
+interface LineItem {
+  item: string;
+  description: string;
+  quantity: number;
+  rate: number;
+  tax: number;
+  amount: number;
+}
 
 export default function Invoices() {
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>("");
-  const [chartType, setChartType] = useState<'line' | 'bar' | 'area'>('line');
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     customerId: "",
-    invoiceNumber: "",
-    invoiceDate: new Date().toISOString().split('T')[0],
-    dueDate: "",
-    status: "draft",
-    subtotal: "0",
-    tax: "0",
-    discount: "0",
-    total: "0",
-    notes: "",
+    invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
+    invoiceDate: new Date().toISOString().split("T")[0],
+    dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    currency: "USD",
+    saleAgent: "",
+    tags: "",
+    recurring: false,
+    discountType: "none",
+    discountValue: 0,
+    adminNote: "",
+    clientNote: "",
+    terms: "",
   });
 
-  const { data: allInvoices, isLoading } = trpc.invoices.list.useQuery();
-  
-  // Filter invoices by date range
-  const invoices = allInvoices?.filter(invoice => {
-    if (!startDate && !endDate) return true;
-    const invoiceDate = new Date(invoice.date);
-    const start = startDate ? new Date(startDate) : null;
-    const end = endDate ? new Date(endDate) : null;
-    
-    if (start && end) {
-      return invoiceDate >= start && invoiceDate <= end;
-    } else if (start) {
-      return invoiceDate >= start;
-    } else if (end) {
-      return invoiceDate <= end;
-    }
-    return true;
-  });
+  const [lineItems, setLineItems] = useState<LineItem[]>([
+    { item: "", description: "", quantity: 1, rate: 0, tax: 0, amount: 0 },
+  ]);
+
+  const { data: invoices, isLoading } = trpc.invoices.list.useQuery();
   const { data: customers } = trpc.customers.list.useQuery();
   const utils = trpc.useUtils();
 
   const createInvoice = trpc.invoices.create.useMutation({
     onSuccess: () => {
       toast.success("Invoice created successfully");
-      utils.invoices.list.invalidate();
-      utils.dashboard.stats.invalidate();
-      setIsCreateOpen(false);
+      setIsCreateDialogOpen(false);
       resetForm();
+      utils.invoices.list.invalidate();
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast.error("Failed to create invoice: " + error.message);
     },
   });
@@ -99,9 +84,8 @@ export default function Invoices() {
     onSuccess: () => {
       toast.success("Invoice deleted successfully");
       utils.invoices.list.invalidate();
-      utils.dashboard.stats.invalidate();
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast.error("Failed to delete invoice: " + error.message);
     },
   });
@@ -109,34 +93,105 @@ export default function Invoices() {
   const resetForm = () => {
     setFormData({
       customerId: "",
-      invoiceNumber: "",
-      invoiceDate: new Date().toISOString().split('T')[0],
-      dueDate: "",
-      status: "draft",
-      subtotal: "0",
-      tax: "0",
-      discount: "0",
-      total: "0",
-      notes: "",
+      invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
+      invoiceDate: new Date().toISOString().split("T")[0],
+      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      currency: "USD",
+      saleAgent: "",
+      tags: "",
+      recurring: false,
+      discountType: "none",
+      discountValue: 0,
+      adminNote: "",
+      clientNote: "",
+      terms: "",
     });
+    setLineItems([{ item: "", description: "", quantity: 1, rate: 0, tax: 0, amount: 0 }]);
   };
 
-  const handleCreate = () => {
-    if (!formData.customerId || !formData.invoiceNumber) {
-      toast.error("Please fill in all required fields");
-      return;
+  const addLineItem = () => {
+    setLineItems([...lineItems, { item: "", description: "", quantity: 1, rate: 0, tax: 0, amount: 0 }]);
+  };
+
+  const removeLineItem = (index: number) => {
+    if (lineItems.length > 1) {
+      setLineItems(lineItems.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateLineItem = (index: number, field: keyof LineItem, value: any) => {
+    const newItems = [...lineItems];
+    newItems[index] = { ...newItems[index], [field]: value };
+    
+    // Recalculate amount
+    if (field === "quantity" || field === "rate") {
+      newItems[index].amount = newItems[index].quantity * newItems[index].rate;
     }
     
-    createInvoice.mutate({
+    setLineItems(newItems);
+  };
+
+  const calculateSubtotal = () => {
+    return lineItems.reduce((sum, item) => sum + item.amount, 0);
+  };
+
+  const calculateTax = () => {
+    return lineItems.reduce((sum, item) => sum + (item.amount * item.tax / 100), 0);
+  };
+
+  const calculateDiscount = () => {
+    const subtotal = calculateSubtotal();
+    if (formData.discountType === "before_tax") {
+      return (subtotal * formData.discountValue) / 100;
+    } else if (formData.discountType === "after_tax") {
+      return ((subtotal + calculateTax()) * formData.discountValue) / 100;
+    }
+    return 0;
+  };
+
+  const calculateTotal = () => {
+    const subtotal = calculateSubtotal();
+    const tax = calculateTax();
+    const discount = calculateDiscount();
+    
+    if (formData.discountType === "before_tax") {
+      return subtotal - discount + tax;
+    } else if (formData.discountType === "after_tax") {
+      return subtotal + tax - discount;
+    }
+    return subtotal + tax;
+  };
+
+  const handleSubmit = (e: React.FormEvent, sendToCustomer = false) => {
+    e.preventDefault();
+
+    const invoiceData: any = {
       customerId: parseInt(formData.customerId),
-      number: formData.invoiceNumber,
-      date: formData.invoiceDate,
+      invoiceNumber: formData.invoiceNumber,
+      invoiceDate: formData.invoiceDate,
       dueDate: formData.dueDate,
-      status: formData.status as any,
-      subtotal: parseFloat(formData.subtotal),
-      total: parseFloat(formData.total),
-      clientNote: formData.notes || undefined,
-    });
+      currency: formData.currency,
+      saleAgent: formData.saleAgent || undefined,
+      tags: formData.tags || undefined,
+      recurring: formData.recurring,
+      discountType: formData.discountType,
+      discountValue: formData.discountValue,
+      adminNote: formData.adminNote || undefined,
+      clientNote: formData.clientNote || undefined,
+      terms: formData.terms || undefined,
+      subtotal: Math.round(calculateSubtotal() * 100),
+      tax: Math.round(calculateTax() * 100),
+      discount: Math.round(calculateDiscount() * 100),
+      total: Math.round(calculateTotal() * 100),
+      status: sendToCustomer ? "sent" : "draft",
+      lineItems: lineItems.map(item => ({
+        ...item,
+        rate: Math.round(item.rate * 100),
+        amount: Math.round(item.amount * 100),
+      })),
+    };
+
+    createInvoice.mutate(invoiceData);
   };
 
   const handleDelete = (id: number) => {
@@ -145,102 +200,8 @@ export default function Invoices() {
     }
   };
 
-  const getCustomerName = (customerId: number) => {
-    const customer = customers?.find(c => c.id === customerId);
-    return customer?.company || "Unknown";
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const handleExportPDF = (invoice: any) => {
-    const invoiceWithCustomer = {
-      ...invoice,
-      customerName: getCustomerName(invoice.customerId),
-    };
-    exportInvoiceToPDF(invoiceWithCustomer);
-    toast.success("Invoice exported as PDF");
-  };
-
-  const handleExportCSV = (invoiceList: any[]) => {
-    const invoicesWithCustomer = invoiceList.map(inv => ({
-      ...inv,
-      customerName: getCustomerName(inv.customerId),
-    }));
-    exportInvoicesToCSV(invoicesWithCustomer);
-    toast.success(`${invoiceList.length} invoice(s) exported as CSV`);
-  };
-
-  const handleBulkExportPDF = () => {
-    const selected = invoices?.filter(inv => selectedInvoices.includes(inv.id)) || [];
-    selected.forEach(invoice => handleExportPDF(invoice));
-    toast.success(`${selected.length} invoice(s) exported as PDF`);
-  };
-
-  const handleBulkExportCSV = () => {
-    const selected = invoices?.filter(inv => selectedInvoices.includes(inv.id)) || [];
-    handleExportCSV(selected);
-  };
-
-  const handleExportAllFiltered = (format: 'pdf' | 'csv') => {
-    if (!invoices || invoices.length === 0) {
-      toast.error("No invoices to export");
-      return;
-    }
-    
-    if (format === 'pdf') {
-      invoices.forEach(invoice => handleExportPDF(invoice));
-      toast.success(`${invoices.length} filtered invoice(s) exported as PDF`);
-    } else {
-      handleExportCSV(invoices);
-    }
-  };
-
-  const getChartData = () => {
-    if (!invoices) return [];
-    
-    // Group invoices by date and sum amounts
-    const dateMap = new Map<string, number>();
-    
-    invoices.forEach(invoice => {
-      const date = new Date(invoice.date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      });
-      const amount = invoice.total || 0;
-      dateMap.set(date, (dateMap.get(date) || 0) + amount);
-    });
-    
-    // Convert to array and sort by date
-    return Array.from(dateMap.entries())
-      .map(([date, amount]) => ({ date, amount }))
-      .sort((a, b) => {
-        const dateA = new Date(a.date);
-        const dateB = new Date(b.date);
-        return dateA.getTime() - dateB.getTime();
-      });
-  };
-
-  const getTotalAmount = () => {
-    if (!invoices) return 0;
-    return invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
-  };
-
-  const getAverageAmount = () => {
-    if (!invoices || invoices.length === 0) return 0;
-    return getTotalAmount() / invoices.length;
+  const formatCurrency = (cents: number) => {
+    return `$${(cents / 100).toFixed(2)}`;
   };
 
   return (
@@ -250,197 +211,22 @@ export default function Invoices() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
             <p className="text-muted-foreground mt-2">
-              Manage and track all your invoices
+              Create and manage customer invoices
             </p>
           </div>
-          <div className="flex gap-2">
-              {selectedInvoices.length > 0 ? (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => handleBulkExportPDF()}
-                >
-                  <FileDown className="mr-2 h-4 w-4" />
-                  Export {selectedInvoices.length} as PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => handleBulkExportCSV()}
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  Export {selectedInvoices.length} as CSV
-                </Button>
-              </>
-            ) : (startDate || endDate) && invoices && invoices.length > 0 ? (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => handleExportAllFiltered('pdf')}
-                >
-                  <FileDown className="mr-2 h-4 w-4" />
-                  Export Filtered ({invoices.length}) as PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => handleExportAllFiltered('csv')}
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  Export Filtered ({invoices.length}) as CSV
-                </Button>
-              </>
-            ) : null}
-            <Button onClick={() => setIsCreateOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Invoice
-            </Button>
-          </div>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Invoice
+          </Button>
         </div>
-
-        {/* Date Range Filter */}
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <Label htmlFor="startDate" className="text-sm font-medium">From:</Label>
-                <Input
-                  id="startDate"
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-40"
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <Label htmlFor="endDate" className="text-sm font-medium">To:</Label>
-                <Input
-                  id="endDate"
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-40"
-                />
-              </div>
-              {(startDate || endDate) && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setStartDate("");
-                    setEndDate("");
-                  }}
-                >
-                  <X className="h-4 w-4 mr-1" />
-                  Clear Filter
-                </Button>
-              )}
-              {invoices && allInvoices && (
-                <span className="text-sm text-muted-foreground ml-auto">
-                  Showing {invoices.length} of {allInvoices.length} invoices
-                </span>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Invoice Chart */}
-        {invoices && invoices.length > 0 && (
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
-                    Invoice Trends
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {startDate || endDate ? 'Filtered period' : 'All time'}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant={chartType === 'line' ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setChartType('line')}
-                  >
-                    Line
-                  </Button>
-                  <Button
-                    variant={chartType === 'bar' ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setChartType('bar')}
-                  >
-                    Bar
-                  </Button>
-                  <Button
-                    variant={chartType === 'area' ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setChartType('area')}
-                  >
-                    Area
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                {chartType === 'line' ? (
-                  <LineChart data={getChartData()}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="amount" stroke="#3b82f6" strokeWidth={2} />
-                  </LineChart>
-                ) : chartType === 'bar' ? (
-                  <BarChart data={getChartData()}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="amount" fill="#3b82f6" />
-                  </BarChart>
-                ) : (
-                  <AreaChart data={getChartData()}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Area type="monotone" dataKey="amount" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
-                  </AreaChart>
-                )}
-              </ResponsiveContainer>
-              <div className="mt-4 grid grid-cols-3 gap-4">
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground">Total Amount</p>
-                  <p className="text-2xl font-bold">{formatCurrency(getTotalAmount())}</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground">Average Amount</p>
-                  <p className="text-2xl font-bold">{formatCurrency(getAverageAmount())}</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground">Invoice Count</p>
-                  <p className="text-2xl font-bold">{invoices.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              All Invoices
-            </CardTitle>
+            <CardTitle>All Invoices</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="text-center py-8 text-muted-foreground">Loading...</div>
+              <div className="text-center py-8">Loading invoices...</div>
             ) : !invoices || invoices.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 No invoices found. Create your first invoice to get started.
@@ -449,25 +235,11 @@ export default function Invoices() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-12">
-                      <input
-                        type="checkbox"
-                        checked={selectedInvoices.length === invoices.length}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedInvoices(invoices.map(inv => inv.id));
-                          } else {
-                            setSelectedInvoices([]);
-                          }
-                        }}
-                        className="cursor-pointer"
-                      />
-                    </TableHead>
                     <TableHead>Invoice #</TableHead>
                     <TableHead>Customer</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Due Date</TableHead>
-                    <TableHead>Amount</TableHead>
+                    <TableHead>Total</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -475,58 +247,30 @@ export default function Invoices() {
                 <TableBody>
                   {invoices.map((invoice) => (
                     <TableRow key={invoice.id}>
+                      <TableCell className="font-medium">{invoice.invoiceNumber}</TableCell>
+                      <TableCell>{invoice.customerId}</TableCell>
+                      <TableCell>{new Date(invoice.invoiceDate).toLocaleDateString()}</TableCell>
+                      <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
+                      <TableCell>{formatCurrency(invoice.total)}</TableCell>
                       <TableCell>
-                        <input
-                          type="checkbox"
-                          checked={selectedInvoices.includes(invoice.id)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedInvoices([...selectedInvoices, invoice.id]);
-                            } else {
-                              setSelectedInvoices(selectedInvoices.filter(id => id !== invoice.id));
-                            }
-                          }}
-                          className="cursor-pointer"
-                        />
-                      </TableCell>
-                      <TableCell className="font-medium">{invoice.number}</TableCell>
-                      <TableCell>{getCustomerName(invoice.customerId)}</TableCell>
-                      <TableCell>{formatDate(invoice.date)}</TableCell>
-                      <TableCell>{invoice.dueDate ? formatDate(invoice.dueDate) : '-'}</TableCell>
-                      <TableCell className="font-semibold">{formatCurrency(invoice.total || 0)}</TableCell>
-                      <TableCell>
-                        <Badge className={STATUS_COLORS[invoice.status as keyof typeof STATUS_COLORS]}>
+                        <Badge variant={invoice.status === "paid" ? "default" : "secondary"}>
                           {invoice.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="sm" title="View">
-                            <Eye className="h-4 w-4" />
+                          <Button variant="ghost" size="icon">
+                            <Send className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon">
+                            <Edit className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            onClick={() => handleExportPDF(invoice)}
-                            title="Export as PDF"
-                          >
-                            <FileDown className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleExportCSV([invoice])}
-                            title="Export as CSV"
-                          >
-                            <Download className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
+                            size="icon"
                             onClick={() => handleDelete(invoice.id)}
-                            title="Delete"
                           >
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -537,160 +281,295 @@ export default function Invoices() {
             )}
           </CardContent>
         </Card>
-      </div>
 
-      {/* Create Dialog */}
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Create New Invoice</DialogTitle>
-            <DialogDescription>
-              Fill in the invoice details below
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="customer">Customer *</Label>
-              <Select value={formData.customerId} onValueChange={(value) => setFormData({ ...formData, customerId: value })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select customer" />
-                </SelectTrigger>
-                <SelectContent>
-                  {customers?.map((customer) => (
-                    <SelectItem key={customer.id} value={customer.id.toString()}>
-                      {customer.company}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="invoiceNumber">Invoice Number *</Label>
-              <Input
-                id="invoiceNumber"
-                placeholder="INV-001"
-                value={formData.invoiceNumber}
-                onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="invoiceDate">Invoice Date *</Label>
-              <Input
-                id="invoiceDate"
-                type="date"
-                value={formData.invoiceDate}
-                onChange={(e) => setFormData({ ...formData, invoiceDate: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="dueDate">Due Date *</Label>
-              <Input
-                id="dueDate"
-                type="date"
-                value={formData.dueDate}
-                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="status">Status</Label>
-              <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="sent">Sent</SelectItem>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="subtotal">Subtotal</Label>
-              <Input
-                id="subtotal"
-                type="number"
-                step="0.01"
-                value={formData.subtotal}
-                onChange={(e) => {
-                  const subtotal = parseFloat(e.target.value) || 0;
-                  const tax = parseFloat(formData.tax) || 0;
-                  const discount = parseFloat(formData.discount) || 0;
-                  const total = subtotal + tax - discount;
-                  setFormData({ ...formData, subtotal: e.target.value, total: total.toFixed(2) });
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="tax">Tax</Label>
-              <Input
-                id="tax"
-                type="number"
-                step="0.01"
-                value={formData.tax}
-                onChange={(e) => {
-                  const subtotal = parseFloat(formData.subtotal) || 0;
-                  const tax = parseFloat(e.target.value) || 0;
-                  const discount = parseFloat(formData.discount) || 0;
-                  const total = subtotal + tax - discount;
-                  setFormData({ ...formData, tax: e.target.value, total: total.toFixed(2) });
-                }}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="discount">Discount</Label>
-              <Input
-                id="discount"
-                type="number"
-                step="0.01"
-                value={formData.discount}
-                onChange={(e) => {
-                  const subtotal = parseFloat(formData.subtotal) || 0;
-                  const tax = parseFloat(formData.tax) || 0;
-                  const discount = parseFloat(e.target.value) || 0;
-                  const total = subtotal + tax - discount;
-                  setFormData({ ...formData, discount: e.target.value, total: total.toFixed(2) });
-                }}
-              />
-            </div>
-            <div className="col-span-2 space-y-2">
-              <Label htmlFor="total">Total</Label>
-              <Input
-                id="total"
-                type="number"
-                step="0.01"
-                value={formData.total}
-                readOnly
-                className="font-bold text-lg"
-              />
-            </div>
-            <div className="col-span-2 space-y-2">
-              <Label htmlFor="notes">Notes</Label>
-              <Input
-                id="notes"
-                placeholder="Optional notes"
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsCreateOpen(false);
-                resetForm();
-              }}
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleCreate} disabled={createInvoice.isPending}>
-              {createInvoice.isPending ? "Creating..." : "Create Invoice"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create Invoice</DialogTitle>
+              <DialogDescription>
+                Create a new invoice with line items and automatic calculations
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={(e) => handleSubmit(e, false)} className="space-y-6">
+              {/* Basic Info */}
+              <div className="grid grid-cols-3 gap-4">
+                <div className="col-span-2">
+                  <Label htmlFor="customerId">
+                    Customer <span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={formData.customerId}
+                    onValueChange={(value) => setFormData({ ...formData, customerId: value })}
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select customer" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {customers?.map((customer) => (
+                        <SelectItem key={customer.id} value={customer.id.toString()}>
+                          {customer.company}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="invoiceNumber">Invoice Number</Label>
+                  <Input
+                    id="invoiceNumber"
+                    value={formData.invoiceNumber}
+                    onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="invoiceDate">Invoice Date</Label>
+                  <Input
+                    id="invoiceDate"
+                    type="date"
+                    value={formData.invoiceDate}
+                    onChange={(e) => setFormData({ ...formData, invoiceDate: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="dueDate">Due Date</Label>
+                  <Input
+                    id="dueDate"
+                    type="date"
+                    value={formData.dueDate}
+                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="currency">Currency</Label>
+                  <Select
+                    value={formData.currency}
+                    onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="USD">USD</SelectItem>
+                      <SelectItem value="EUR">EUR</SelectItem>
+                      <SelectItem value="GBP">GBP</SelectItem>
+                      <SelectItem value="SAR">SAR</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Line Items */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold">Line Items</h3>
+                  <Button type="button" variant="outline" size="sm" onClick={addLineItem}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Item
+                  </Button>
+                </div>
+
+                <div className="border rounded-lg overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[200px]">Item</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead className="w-[100px]">Qty</TableHead>
+                        <TableHead className="w-[120px]">Rate</TableHead>
+                        <TableHead className="w-[100px]">Tax %</TableHead>
+                        <TableHead className="w-[120px]">Amount</TableHead>
+                        <TableHead className="w-[50px]"></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {lineItems.map((item, index) => (
+                        <TableRow key={index}>
+                          <TableCell>
+                            <Input
+                              value={item.item}
+                              onChange={(e) => updateLineItem(index, "item", e.target.value)}
+                              placeholder="Item name"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              value={item.description}
+                              onChange={(e) => updateLineItem(index, "description", e.target.value)}
+                              placeholder="Description"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={item.quantity}
+                              onChange={(e) => updateLineItem(index, "quantity", parseFloat(e.target.value) || 0)}
+                              min="0.01"
+                              step="0.01"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={item.rate}
+                              onChange={(e) => updateLineItem(index, "rate", parseFloat(e.target.value) || 0)}
+                              min="0"
+                              step="0.01"
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={item.tax}
+                              onChange={(e) => updateLineItem(index, "tax", parseFloat(e.target.value) || 0)}
+                              min="0"
+                              max="100"
+                              step="0.01"
+                            />
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            ${item.amount.toFixed(2)}
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => removeLineItem(index)}
+                              disabled={lineItems.length === 1}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Totals */}
+                <div className="flex justify-end">
+                  <div className="w-[400px] space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Subtotal:</span>
+                      <span>${calculateSubtotal().toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Tax:</span>
+                      <span>${calculateTax().toFixed(2)}</span>
+                    </div>
+                    {formData.discountType !== "none" && (
+                      <div className="flex justify-between text-sm text-red-600">
+                        <span>Discount ({formData.discountValue}%):</span>
+                        <span>-${calculateDiscount().toFixed(2)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-bold text-lg border-t pt-2">
+                      <span>Total:</span>
+                      <span>${calculateTotal().toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Additional Options */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="discountType">Discount Type</Label>
+                  <Select
+                    value={formData.discountType}
+                    onValueChange={(value) => setFormData({ ...formData, discountType: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No Discount</SelectItem>
+                      <SelectItem value="before_tax">Before Tax</SelectItem>
+                      <SelectItem value="after_tax">After Tax</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {formData.discountType !== "none" && (
+                  <div>
+                    <Label htmlFor="discountValue">Discount %</Label>
+                    <Input
+                      id="discountValue"
+                      type="number"
+                      value={formData.discountValue}
+                      onChange={(e) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
+                      min="0"
+                      max="100"
+                      step="0.01"
+                    />
+                  </div>
+                )}
+
+                <div className="col-span-2">
+                  <Label htmlFor="adminNote">Admin Note (Internal)</Label>
+                  <Textarea
+                    id="adminNote"
+                    value={formData.adminNote}
+                    onChange={(e) => setFormData({ ...formData, adminNote: e.target.value })}
+                    placeholder="Internal notes not visible to customer"
+                    rows={2}
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <Label htmlFor="clientNote">Client Note</Label>
+                  <Textarea
+                    id="clientNote"
+                    value={formData.clientNote}
+                    onChange={(e) => setFormData({ ...formData, clientNote: e.target.value })}
+                    placeholder="Notes visible to customer"
+                    rows={2}
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <Label htmlFor="terms">Terms & Conditions</Label>
+                  <Textarea
+                    id="terms"
+                    value={formData.terms}
+                    onChange={(e) => setFormData({ ...formData, terms: e.target.value })}
+                    placeholder="Payment terms and conditions"
+                    rows={3}
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsCreateDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" variant="outline" disabled={createInvoice.isPending}>
+                  Save as Draft
+                </Button>
+                <Button
+                  type="button"
+                  onClick={(e) => handleSubmit(e, true)}
+                  disabled={createInvoice.isPending}
+                >
+                  <Send className="mr-2 h-4 w-4" />
+                  Save and Send
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
     </DashboardLayout>
   );
 }
