@@ -1026,6 +1026,36 @@ export const appRouter = router({
       }),
   }),
 
+  // =====================================================
+  // KNOWLEDGE BASE
+  // =====================================================
+  knowledgeBase: router({
+    list: protectedProcedure.query(async () => {
+      return await db.getKnowledgeBaseArticles();
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        title: z.string(),
+        content: z.string(),
+        category: z.string().optional(),
+        visibility: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const database = await getDb();
+        if (!database) throw new Error("Database not available");
+        const { kbArticles } = await import("../drizzle/schema");
+        const slug = input.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        const result = await database.insert(kbArticles).values({
+          title: input.title,
+          slug: slug,
+          content: input.content,
+          categoryId: input.category ? parseInt(input.category) : null,
+          isPublic: input.visibility === 'public',
+        });
+        return { success: true, id: result[0].insertId };
+      }),
+  }),
+
 
 });
 

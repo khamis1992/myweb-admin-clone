@@ -682,3 +682,13 @@ export async function getContracts() {
   if (!db) return [];
   return await db.select().from(contracts).orderBy(desc(contracts.createdAt));
 }
+
+// =====================================================
+// KNOWLEDGE BASE
+// =====================================================
+
+export async function getKnowledgeBaseArticles() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(kbArticles).orderBy(desc(kbArticles.createdAt));
+}

@@ -23,6 +23,10 @@ import Timesheets from "./pages/Timesheets";
 import LeaveRequests from "./pages/LeaveRequests";
 import Documents from "./pages/Documents";
 import Contracts from "./pages/Contracts";
+import KnowledgeBase from "./pages/KnowledgeBase";
+import Utilities from "./pages/Utilities";
+import Reports from "./pages/Reports";
+import Setup from "./pages/Setup";
 import Staff from "./pages/Staff";
 
 function Router() {
@@ -48,6 +52,10 @@ function Router() {
       <Route path="/leave-requests" component={LeaveRequests} />
       <Route path="/documents" component={Documents} />
       <Route path="/contracts" component={Contracts} />
+      <Route path="/knowledge-base" component={KnowledgeBase} />
+      <Route path="/utilities" component={Utilities} />
+      <Route path="/reports" component={Reports} />
+      <Route path="/setup" component={Setup} />
       <Route path={"/staff"} component={Staff} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
