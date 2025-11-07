@@ -207,10 +207,20 @@ export const invoices = mysqlTable("invoices", {
   dueDate: date("dueDate").notNull(),
   subtotal: int("subtotal").default(0),
   total: int("total").default(0),
+  totalTax: int("totalTax").default(0),
+  discountType: mysqlEnum("discountType", ["none", "percentage", "fixed"]).default("none"),
   discountPercent: int("discountPercent").default(0),
   discountTotal: int("discountTotal").default(0),
   adjustment: int("adjustment").default(0),
   currency: varchar("currency", { length: 10 }).default("USD"),
+  saleAgent: int("saleAgent").references(() => staff.id, { onDelete: "set null" }),
+  tags: text("tags"), // JSON array
+  allowedPaymentModes: text("allowedPaymentModes"), // JSON array
+  preventOverdueReminders: boolean("preventOverdueReminders").default(false),
+  recurring: boolean("recurring").default(false),
+  recurringType: varchar("recurringType", { length: 50 }), // daily, weekly, monthly, yearly
+  recurringRepeatEvery: int("recurringRepeatEvery"),
+  recurringCycles: int("recurringCycles"),
   terms: text("terms"),
   clientNote: text("clientNote"),
   adminNote: text("adminNote"),
