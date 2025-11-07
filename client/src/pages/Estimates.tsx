@@ -75,7 +75,7 @@ export default function Estimates() {
       resetForm();
       utils.estimates.list.invalidate();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error("Failed to create estimate: " + error.message);
     },
   });
@@ -85,7 +85,7 @@ export default function Estimates() {
       toast.success("Estimate deleted successfully");
       utils.estimates.list.invalidate();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error("Failed to delete estimate: " + error.message);
     },
   });
@@ -253,7 +253,7 @@ export default function Estimates() {
                       <TableCell>{estimate.expiryDate ? new Date(estimate.expiryDate).toLocaleDateString() : 'N/A'}</TableCell>
                       <TableCell>{formatCurrency(estimate.total || 0)}</TableCell>
                       <TableCell>
-                        <Badge variant={estimate.status === "Paid" ? "default" : "secondary"}>
+                        <Badge variant={estimate.status === "Accepted" ? "default" : "secondary"}>
                           {estimate.status}
                         </Badge>
                       </TableCell>

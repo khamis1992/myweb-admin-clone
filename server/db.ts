@@ -335,6 +335,33 @@ export async function getAllEstimates() {
   return await db.select().from(estimates).orderBy(desc(estimates.createdAt));
 }
 
+export async function createEstimate(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(estimates).values({
+    number: data.estimateNumber,
+    customerId: data.customerId,
+    date: new Date(data.estimateDate),
+    expiryDate: new Date(data.expiryDate),
+    currency: data.currency,
+    subtotal: data.subtotal,
+    total: data.total,
+    discountPercent: data.discountValue || 0,
+    discountTotal: data.discount || 0,
+    status: data.status,
+    clientNote: data.clientNote,
+    adminNote: data.adminNote,
+    terms: data.terms,
+  });
+  return result;
+}
+
+export async function deleteEstimate(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(estimates).where(eq(estimates.id, id));
+}
+
 export async function getEstimateById(id: number) {
   const db = await getDb();
   if (!db) return undefined;

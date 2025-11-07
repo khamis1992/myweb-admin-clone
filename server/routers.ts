@@ -664,6 +664,40 @@ export const appRouter = router({
         return await db.getEstimateById(input.id);
       }),
     
+    create: protectedProcedure
+      .input(z.object({
+        customerId: z.number(),
+        estimateNumber: z.string(),
+        estimateDate: z.string(),
+        expiryDate: z.string(),
+        currency: z.string(),
+        saleAgent: z.string().optional(),
+        tags: z.string().optional(),
+        recurring: z.boolean(),
+        discountType: z.string(),
+        discountValue: z.number(),
+        adminNote: z.string().optional(),
+        clientNote: z.string().optional(),
+        terms: z.string().optional(),
+        subtotal: z.number(),
+        tax: z.number(),
+        discount: z.number(),
+        total: z.number(),
+        status: z.string(),
+        lineItems: z.array(z.any()).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const estimate = await db.createEstimate(input);
+        return estimate;
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteEstimate(input.id);
+        return { success: true };
+      }),
+    
     convertToInvoice: protectedProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
