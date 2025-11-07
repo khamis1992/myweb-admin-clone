@@ -1063,7 +1063,7 @@ export const appRouter = router({
         description: z.string().optional(),
         permissions: z.array(z.string()),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
         const { roles } = await import("../drizzle/schema");
@@ -1072,7 +1072,30 @@ export const appRouter = router({
           description: input.description,
           permissions: JSON.stringify(input.permissions),
         });
-        return { success: true, id: result[0].insertId };
+        
+        const roleId = result[0].insertId;
+        
+        // Audit log
+        const { logAudit, createAuditDescription } = await import("./auditLog");
+        await logAudit({
+          userId: ctx.user.id,
+          userName: ctx.user.name || undefined,
+          action: "CREATE",
+          module: "roles",
+          entityType: "role",
+          entityId: roleId,
+          entityName: input.name,
+          newValues: { name: input.name, description: input.description, permissions: input.permissions },
+          description: createAuditDescription({
+            action: "Created",
+            entityType: "role",
+            entityName: input.name,
+            details: `${input.permissions.length} permissions assigned`,
+          }),
+          req: ctx.req,
+        });
+        
+        return { success: true, id: roleId };
       }),
     update: protectedProcedure
       .input(z.object({
@@ -1081,26 +1104,98 @@ export const appRouter = router({
         description: z.string().optional(),
         permissions: z.array(z.string()),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
         const { roles } = await import("../drizzle/schema");
+        
+        // Get old values
+        const oldRole = await database.select().from(roles).where(eq(roles.id, input.id)).limit(1);
+        if (oldRole.length === 0) throw new Error("Role not found");
+        
+        const oldValues = {
+          name: oldRole[0].name,
+          description: oldRole[0].description,
+          permissions: JSON.parse(oldRole[0].permissions || '[]'),
+        };
+        
+        // Update role
         await database.update(roles).set({
           name: input.name,
           description: input.description,
           permissions: JSON.stringify(input.permissions),
         }).where(eq(roles.id, input.id));
+        
+        // Audit log
+        const { logAudit, createAuditDescription, getChangedFields } = await import("./auditLog");
+        const changes = getChangedFields(
+          oldValues,
+          { name: input.name, description: input.description, permissions: input.permissions }
+        );
+        
+        await logAudit({
+          userId: ctx.user.id,
+          userName: ctx.user.name || undefined,
+          action: "UPDATE",
+          module: "roles",
+          entityType: "role",
+          entityId: input.id,
+          entityName: input.name,
+          oldValues,
+          newValues: { name: input.name, description: input.description, permissions: input.permissions },
+          description: createAuditDescription({
+            action: "Updated",
+            entityType: "role",
+            entityName: input.name,
+            details: Object.keys(changes).map(key => `${key} changed`).join(", "),
+          }),
+          req: ctx.req,
+        });
+        
         return { success: true };
       }),
     delete: protectedProcedure
       .input(z.object({
         id: z.number(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
         const { roles } = await import("../drizzle/schema");
+        
+        // Get role before deletion
+        const role = await database.select().from(roles).where(eq(roles.id, input.id)).limit(1);
+        if (role.length === 0) throw new Error("Role not found");
+        
+        const roleData = {
+          name: role[0].name,
+          description: role[0].description,
+          permissions: JSON.parse(role[0].permissions || '[]'),
+        };
+        
+        // Delete role
         await database.delete(roles).where(eq(roles.id, input.id));
+        
+        // Audit log
+        const { logAudit, createAuditDescription } = await import("./auditLog");
+        await logAudit({
+          userId: ctx.user.id,
+          userName: ctx.user.name || undefined,
+          action: "DELETE",
+          module: "roles",
+          entityType: "role",
+          entityId: input.id,
+          entityName: roleData.name,
+          oldValues: roleData,
+          description: createAuditDescription({
+            action: "Deleted",
+            entityType: "role",
+            entityName: roleData.name,
+            details: `${roleData.permissions.length} permissions removed`,
+          }),
+          req: ctx.req,
+        });
+        
         return { success: true };
       }),
   }),
@@ -1115,25 +1210,90 @@ export const appRouter = router({
         staffId: z.number(),
         roleId: z.number(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
-        const { staffRoles } = await import("../drizzle/schema");
+        const { staffRoles, staff, roles } = await import("../drizzle/schema");
+        
+        // Get staff and role names for audit log
+        const staffData = await database.select().from(staff).where(eq(staff.id, input.staffId)).limit(1);
+        const roleData = await database.select().from(roles).where(eq(roles.id, input.roleId)).limit(1);
+        
+        const staffName = staffData.length > 0 ? `${staffData[0].firstName} ${staffData[0].lastName}` : `Staff #${input.staffId}`;
+        const roleName = roleData.length > 0 ? roleData[0].name : `Role #${input.roleId}`;
+        
         const result = await database.insert(staffRoles).values({
           staffId: input.staffId,
           roleId: input.roleId,
         });
-        return { success: true, id: result[0].insertId };
+        
+        const assignmentId = result[0].insertId;
+        
+        // Audit log
+        const { logAudit, createAuditDescription } = await import("./auditLog");
+        await logAudit({
+          userId: ctx.user.id,
+          userName: ctx.user.name || undefined,
+          action: "CREATE",
+          module: "user_roles",
+          entityType: "role_assignment",
+          entityId: assignmentId,
+          entityName: `${staffName} → ${roleName}`,
+          newValues: { staffId: input.staffId, staffName, roleId: input.roleId, roleName },
+          description: createAuditDescription({
+            action: "Assigned",
+            entityType: "role",
+            entityName: roleName,
+            details: `to user ${staffName}`,
+          }),
+          req: ctx.req,
+        });
+        
+        return { success: true, id: assignmentId };
       }),
     remove: protectedProcedure
       .input(z.object({
         id: z.number(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const database = await getDb();
         if (!database) throw new Error("Database not available");
-        const { staffRoles } = await import("../drizzle/schema");
+        const { staffRoles, staff, roles } = await import("../drizzle/schema");
+        
+        // Get assignment before deletion
+        const assignment = await database.select().from(staffRoles).where(eq(staffRoles.id, input.id)).limit(1);
+        if (assignment.length === 0) throw new Error("Assignment not found");
+        
+        // Get staff and role names
+        const staffData = await database.select().from(staff).where(eq(staff.id, assignment[0].staffId)).limit(1);
+        const roleData = await database.select().from(roles).where(eq(roles.id, assignment[0].roleId)).limit(1);
+        
+        const staffName = staffData.length > 0 ? `${staffData[0].firstName} ${staffData[0].lastName}` : `Staff #${assignment[0].staffId}`;
+        const roleName = roleData.length > 0 ? roleData[0].name : `Role #${assignment[0].roleId}`;
+        
+        // Delete assignment
         await database.delete(staffRoles).where(eq(staffRoles.id, input.id));
+        
+        // Audit log
+        const { logAudit, createAuditDescription } = await import("./auditLog");
+        await logAudit({
+          userId: ctx.user.id,
+          userName: ctx.user.name || undefined,
+          action: "DELETE",
+          module: "user_roles",
+          entityType: "role_assignment",
+          entityId: input.id,
+          entityName: `${staffName} → ${roleName}`,
+          oldValues: { staffId: assignment[0].staffId, staffName, roleId: assignment[0].roleId, roleName },
+          description: createAuditDescription({
+            action: "Removed",
+            entityType: "role",
+            entityName: roleName,
+            details: `from user ${staffName}`,
+          }),
+          req: ctx.req,
+        });
+        
         return { success: true };
       }),
   }),

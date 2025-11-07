@@ -271,3 +271,12 @@
 - [x] Create comprehensive integration documentation (AUDIT_TRAIL_INTEGRATION.md)
 - [x] Provide examples for CREATE, UPDATE, DELETE, VIEW, EXPORT operations
 - [ ] Test audit trail system (ready for use)
+
+
+## New Feature: RBAC Audit Trail Integration
+- [x] Add audit logging to Role CREATE operations
+- [x] Add audit logging to Role UPDATE operations (name, permissions changes)
+- [x] Add audit logging to Role DELETE operations
+- [x] Add audit logging to User Role assignment (staffRoles CREATE)
+- [x] Add audit logging to User Role removal (staffRoles DELETE)
+- [ ] Test complete RBAC audit trail integration (ready for testing)
