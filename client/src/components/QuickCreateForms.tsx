@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { CustomerSelect } from "@/components/CustomerSelect";
+import { ProjectSelect } from "@/components/ProjectSelect";
 
 type FormType = 
   | "invoice" 
@@ -228,17 +230,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="customerId">Customer</Label>
-                <Input
-                  id="customerId"
-                  type="number"
-                  placeholder="Customer ID"
-                  value={formData.customerId || ""}
-                  onChange={(e) => setFormData({ ...formData, customerId: parseInt(e.target.value) })}
-                  required
-                />
-              </div>
+              <CustomerSelect
+                value={formData.customerId}
+                onChange={(value) => setFormData({ ...formData, customerId: value })}
+                required
+              />
               <div>
                 <Label htmlFor="total">Total Amount</Label>
                 <Input
@@ -283,17 +279,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="customerId">Customer ID</Label>
-                <Input
-                  id="customerId"
-                  type="number"
-                  placeholder="Customer ID"
-                  value={formData.customerId || ""}
-                  onChange={(e) => setFormData({ ...formData, customerId: parseInt(e.target.value) })}
-                  required
-                />
-              </div>
+              <CustomerSelect
+                value={formData.customerId}
+                onChange={(value) => setFormData({ ...formData, customerId: value })}
+                required
+              />
               <div>
                 <Label htmlFor="total">Total Amount</Label>
                 <Input
@@ -338,17 +328,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="customerId">Customer ID</Label>
-                <Input
-                  id="customerId"
-                  type="number"
-                  placeholder="Customer ID"
-                  value={formData.customerId || ""}
-                  onChange={(e) => setFormData({ ...formData, customerId: parseInt(e.target.value) })}
-                  required
-                />
-              </div>
+              <CustomerSelect
+                value={formData.customerId}
+                onChange={(value) => setFormData({ ...formData, customerId: value })}
+                required
+              />
               <div>
                 <Label htmlFor="total">Total Amount</Label>
                 <Input
@@ -441,17 +425,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="customerId">Customer ID</Label>
-                <Input
-                  id="customerId"
-                  type="number"
-                  placeholder="Customer ID"
-                  value={formData.customerId || ""}
-                  onChange={(e) => setFormData({ ...formData, customerId: parseInt(e.target.value) })}
-                  required
-                />
-              </div>
+              <CustomerSelect
+                value={formData.customerId}
+                onChange={(value) => setFormData({ ...formData, customerId: value })}
+                required
+              />
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={formData.status || "Not Started"} onValueChange={(value) => setFormData({ ...formData, status: value })}>
@@ -493,16 +471,10 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="projectId">Project ID (Optional)</Label>
-                <Input
-                  id="projectId"
-                  type="number"
-                  placeholder="Project ID"
-                  value={formData.projectId || ""}
-                  onChange={(e) => setFormData({ ...formData, projectId: e.target.value ? parseInt(e.target.value) : null })}
-                />
-              </div>
+              <ProjectSelect
+                value={formData.projectId}
+                onChange={(value) => setFormData({ ...formData, projectId: value })}
+              />
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={formData.status || "Not Started"} onValueChange={(value) => setFormData({ ...formData, status: value })}>
@@ -609,17 +581,11 @@ export function QuickCreateForms({ formType, onClose }: QuickCreateFormsProps) {
                   required
                 />
               </div>
-              <div>
-                <Label htmlFor="customerId">Customer ID</Label>
-                <Input
-                  id="customerId"
-                  type="number"
-                  placeholder="Customer ID"
-                  value={formData.customerId || ""}
-                  onChange={(e) => setFormData({ ...formData, customerId: parseInt(e.target.value) })}
-                  required
-                />
-              </div>
+              <CustomerSelect
+                value={formData.customerId}
+                onChange={(value) => setFormData({ ...formData, customerId: value })}
+                required
+              />
               <div>
                 <Label htmlFor="priority">Priority</Label>
                 <Select value={formData.priority || "Medium"} onValueChange={(value) => setFormData({ ...formData, priority: value })}>

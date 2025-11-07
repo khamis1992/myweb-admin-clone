@@ -384,3 +384,15 @@
 - [x] Implement Event creation form
 - [x] Integrate all forms with QuickCreateMenu
 - [ ] Test all creation forms
+
+
+## Smart Selectors for Forms
+- [x] Create CustomerSelect component with search functionality
+- [x] Create ProjectSelect component with search functionality
+- [x] Update Invoice form to use CustomerSelect
+- [x] Update Estimate form to use CustomerSelect
+- [x] Update Proposal form to use CustomerSelect
+- [x] Update Project form to use CustomerSelect
+- [x] Update Task form to use ProjectSelect
+- [x] Update Ticket form to use CustomerSelect
+- [x] Test all smart selectors
