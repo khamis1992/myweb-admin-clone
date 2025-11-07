@@ -508,7 +508,17 @@ export async function getDashboardStats() {
     totalLeads,
     totalStaff,
     totalRevenue,
-    totalExpenses
+    totalExpenses,
+    invoicesAwaitingPayment,
+    convertedLeads,
+    projectsInProgress,
+    tasksNotFinished,
+    invoicesByStatus,
+    estimatesByStatus,
+    proposalsByStatus,
+    outstandingInvoices,
+    pastDueInvoices,
+    paidInvoices
   ] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(customers),
     db.select({ count: sql<number>`count(*)` }).from(projects),
@@ -520,8 +530,48 @@ export async function getDashboardStats() {
     db.select({ count: sql<number>`count(*)` }).from(leads),
     db.select({ count: sql<number>`count(*)` }).from(staff),
     db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Paid")),
-    db.select({ total: sql<number>`COALESCE(sum(amount), 0)` }).from(expenses)
+    db.select({ total: sql<number>`COALESCE(sum(amount), 0)` }).from(expenses),
+    // New statistics
+    db.select({ count: sql<number>`count(*)` }).from(invoices).where(or(eq(invoices.status, "Unpaid"), eq(invoices.status, "Partially Paid"), eq(invoices.status, "Overdue"))),
+    db.select({ count: sql<number>`count(*)` }).from(leads).where(eq(leads.status, "Customer")),
+    db.select({ count: sql<number>`count(*)` }).from(projects).where(eq(projects.status, "In Progress")),
+    db.select({ count: sql<number>`count(*)` }).from(tasks).where(eq(tasks.status, "Not Started")).then(r => r),
+    // Invoice status breakdown
+    db.select({ 
+      status: invoices.status,
+      count: sql<number>`count(*)`
+    }).from(invoices).groupBy(invoices.status),
+    // Estimate status breakdown
+    db.select({ 
+      status: estimates.status,
+      count: sql<number>`count(*)`
+    }).from(estimates).groupBy(estimates.status),
+    // Proposal status breakdown
+    db.select({ 
+      status: proposals.status,
+      count: sql<number>`count(*)`
+    }).from(proposals).groupBy(proposals.status),
+    // Invoice amounts
+    db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(or(eq(invoices.status, "Unpaid"), eq(invoices.status, "Partially Paid"))),
+    db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Overdue")),
+    db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Paid"))
   ]);
+
+  // Process status breakdowns
+  const invoiceStatusMap: Record<string, number> = {};
+  invoicesByStatus.forEach((item: any) => {
+    invoiceStatusMap[item.status] = item.count;
+  });
+
+  const estimateStatusMap: Record<string, number> = {};
+  estimatesByStatus.forEach((item: any) => {
+    estimateStatusMap[item.status] = item.count;
+  });
+
+  const proposalStatusMap: Record<string, number> = {};
+  proposalsByStatus.forEach((item: any) => {
+    proposalStatusMap[item.status] = item.count;
+  });
 
   return {
     totalCustomers: totalCustomers[0]?.count || 0,
@@ -534,7 +584,37 @@ export async function getDashboardStats() {
     totalLeads: totalLeads[0]?.count || 0,
     totalStaff: totalStaff[0]?.count || 0,
     totalRevenue: totalRevenue[0]?.total || 0,
-    totalExpenses: totalExpenses[0]?.total || 0
+    totalExpenses: totalExpenses[0]?.total || 0,
+    // New statistics
+    invoicesAwaitingPayment: invoicesAwaitingPayment[0]?.count || 0,
+    convertedLeads: convertedLeads[0]?.count || 0,
+    projectsInProgress: projectsInProgress[0]?.count || 0,
+    tasksNotFinished: tasksNotFinished[0]?.count || 0,
+    // Invoice status breakdown
+    invoicesDraft: invoiceStatusMap['Draft'] || 0,
+    invoicesNotSent: invoiceStatusMap['Not Sent'] || 0,
+    invoicesUnpaid: invoiceStatusMap['Unpaid'] || 0,
+    invoicesPartiallyPaid: invoiceStatusMap['Partially Paid'] || 0,
+    invoicesOverdue: invoiceStatusMap['Overdue'] || 0,
+    invoicesPaid: invoiceStatusMap['Paid'] || 0,
+    // Estimate status breakdown
+    estimatesDraft: estimateStatusMap['Draft'] || 0,
+    estimatesNotSent: estimateStatusMap['Not Sent'] || 0,
+    estimatesSent: estimateStatusMap['Sent'] || 0,
+    estimatesExpired: estimateStatusMap['Expired'] || 0,
+    estimatesDeclined: estimateStatusMap['Declined'] || 0,
+    estimatesAccepted: estimateStatusMap['Accepted'] || 0,
+    // Proposal status breakdown
+    proposalsDraft: proposalStatusMap['Draft'] || 0,
+    proposalsSent: proposalStatusMap['Sent'] || 0,
+    proposalsOpen: proposalStatusMap['Open'] || 0,
+    proposalsRevised: proposalStatusMap['Revised'] || 0,
+    proposalsDeclined: proposalStatusMap['Declined'] || 0,
+    proposalsAccepted: proposalStatusMap['Accepted'] || 0,
+    // Invoice amounts
+    outstandingInvoicesAmount: outstandingInvoices[0]?.total || 0,
+    pastDueInvoicesAmount: pastDueInvoices[0]?.total || 0,
+    paidInvoicesAmount: paidInvoices[0]?.total || 0
   };
 }
 

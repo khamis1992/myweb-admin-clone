@@ -2,8 +2,9 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle, FileCheck, FileSignature, UserPlus, UsersRound, DollarSign } from "lucide-react";
+import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle, FileCheck, FileSignature, UserPlus, UsersRound, DollarSign, HardDrive, Clock, TrendingUp, ListTodo, Receipt, Calendar } from "lucide-react";
 import { useState, useEffect } from "react";
+import { SortableWidget } from "@/components/SortableWidget";
 import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 import {
   Dialog,
@@ -131,6 +132,62 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     color: "text-emerald-600",
     bgColor: "bg-emerald-100",
     getValue: (stats) => stats?.totalRevenue || 0,
+  },
+  {
+    id: "invoicesAwaitingPayment",
+    title: "Invoices Awaiting Payment",
+    icon: Clock,
+    color: "text-amber-600",
+    bgColor: "bg-amber-100",
+    getValue: (stats) => stats?.invoicesAwaitingPayment || 0,
+  },
+  {
+    id: "convertedLeads",
+    title: "Converted Leads",
+    icon: TrendingUp,
+    color: "text-green-600",
+    bgColor: "bg-green-100",
+    getValue: (stats) => stats?.convertedLeads || 0,
+  },
+  {
+    id: "projectsInProgress",
+    title: "Projects In Progress",
+    icon: Briefcase,
+    color: "text-blue-600",
+    bgColor: "bg-blue-100",
+    getValue: (stats) => stats?.projectsInProgress || 0,
+  },
+  {
+    id: "tasksNotFinished",
+    title: "Tasks Not Finished",
+    icon: ListTodo,
+    color: "text-red-600",
+    bgColor: "bg-red-100",
+    getValue: (stats) => stats?.tasksNotFinished || 0,
+  },
+  {
+    id: "outstandingInvoices",
+    title: "Outstanding Invoices",
+    icon: Receipt,
+    color: "text-orange-600",
+    bgColor: "bg-orange-100",
+    getValue: (stats) => `$${(stats?.outstandingInvoicesAmount || 0).toFixed(2)}`,
+  },
+  {
+    id: "pastDueInvoices",
+    title: "Past Due Invoices",
+    icon: Calendar,
+    color: "text-red-600",
+    bgColor: "bg-red-100",
+    getValue: (stats) => `$${(stats?.pastDueInvoicesAmount || 0).toFixed(2)}`,
+  },
+  {
+    id: "paidInvoices",
+    title: "Paid Invoices",
+    icon: CheckSquare,
+    color: "text-green-600",
+    bgColor: "bg-green-100",
+    getValue: (stats) => `$${(stats?.paidInvoicesAmount || 0).toFixed(2)}`,
   },
 ];
 
@@ -486,21 +543,30 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {orderedWidgets.map((widget) => (
-              <Card key={widget.id}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">{widget.title}</CardTitle>
-                  <div className={`p-2 rounded-lg ${widget.bgColor}`}>
-                    <widget.icon className={`h-4 w-4 ${widget.color}`} />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{widget.getValue(stats)}</div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={orderedWidgets.map(w => w.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {orderedWidgets.map((widget) => (
+                  <SortableWidget
+                    key={widget.id}
+                    id={widget.id}
+                    title={widget.title}
+                    icon={widget.icon}
+                    color={widget.color}
+                    bgColor={widget.bgColor}
+                    value={widget.getValue(stats)}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
 
         <div className="grid gap-4 md:grid-cols-2">
