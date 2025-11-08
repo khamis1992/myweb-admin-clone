@@ -597,3 +597,41 @@
 - [ ] Verify customer-project integration
 - [ ] Test invoice creation from projects
 - [ ] Perform end-to-end workflow testing
+
+## ProjectDetail Page with Kanban Board (Complete)
+
+### Phase 1 - Setup and Structure
+- [x] Install @dnd-kit/core and @dnd-kit/sortable for drag-and-drop
+- [x] Create ProjectDetail.tsx page component
+- [x] Add route for /projects/:id in App.tsx
+- [x] Design page layout with header, stats, and main content area
+- [x] Fetch project data and related tasks from backend
+
+### Phase 2 - Kanban Board Implementation
+- [x] Create Kanban board component with 3 columns (To Do, In Progress, Done)
+- [x] Implement drag-and-drop functionality for tasks between columns
+- [x] Add task cards with title, description, assignee, priority
+- [x] Update task status when moved between columns
+- [x] Add visual feedback during drag operations
+
+### Phase 3 - Task Management
+- [x] Create task creation dialog with all fields
+- [x] Implement task editing functionality
+- [x] Add task deletion with confirmation
+- [x] Create task detail view with full information
+- [x] Add task assignment to team members
+- [x] Implement task priority selection (Low, Medium, High, Urgent)
+
+### Phase 4 - Additional Features
+- [ ] Display project members section with avatars
+- [ ] Show project progress and statistics
+- [ ] Add milestones section (if time permits)
+- [ ] Implement time tracking display (if time permits)
+- [ ] Add project edit functionality
+
+### Phase 5 - Testing and Delivery
+- [ ] Test Kanban drag-and-drop functionality
+- [ ] Verify task CRUD operations
+- [ ] Test project data loading and display
+- [ ] Ensure responsive design works on mobile
+- [ ] Save checkpoint and deliver

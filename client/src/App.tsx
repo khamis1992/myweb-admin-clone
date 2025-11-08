@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import ProjectDetail from "@/pages/ProjectDetail";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -124,6 +125,7 @@ function Router() {
       <Route path="/accounting/reports" component={AccountingReports} />
       <Route path="/accounting/settings" component={AccountingSettings} />
       <Route path="/audit-trail" component={AuditTrail} />
+      <Route path={"/projects/:id"} component={ProjectDetail} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
