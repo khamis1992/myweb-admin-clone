@@ -747,3 +747,39 @@
 - [ ] Test conversion to customer
 - [ ] Verify all filters and search work
 - [ ] Save checkpoint
+
+## LeadDetail Page Development (In Progress)
+
+### Phase 1 - Page Structure
+- [x] Create LeadDetail.tsx page component
+- [x] Add route for /leads/:id in App.tsx
+- [x] Fetch lead data by ID from backend
+- [x] Display lead header with name, company, and status
+- [x] Show lead score with visual indicator (Hot/Warm/Cold)
+- [x] Display contact information (email, phone, website, address)
+- [x] Add edit lead functionality
+
+### Phase 2 - Activity Timeline
+- [x] Create activity timeline component
+- [x] Display activities in chronological order
+- [x] Add activity types (Call, Email, Meeting, Note)
+- [x] Implement add activity dialog
+- [x] Show activity timestamps and user who created it
+- [x] Add activity icons and styling
+
+### Phase 3 - Convert to Customer
+- [x] Add "Convert to Customer" button
+- [x] Create conversion confirmation dialog
+- [x] Implement backend conversion endpoint
+- [x] Map lead fields to customer fields
+- [x] Update lead status to "Converted"
+- [x] Redirect to customer page after conversion
+- [x] Show success notification
+
+### Phase 4 - Testing and Delivery
+- [x] Test lead data loading
+- [x] Test activity creation
+- [x] Test lead conversion
+- [x] Test edit functionality
+- [x] Verify responsive design
+- [x] Save checkpoint
