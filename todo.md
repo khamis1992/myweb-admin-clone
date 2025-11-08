@@ -635,3 +635,66 @@
 - [ ] Test project data loading and display
 - [ ] Ensure responsive design works on mobile
 - [ ] Save checkpoint and deliver
+
+## Sales Dashboard (Complete)
+
+### Phase 1 - Setup and Backend
+- [x] Install recharts library for data visualization
+- [x] Create dashboard stats endpoint in server/routers.ts
+- [x] Add monthly revenue calculation function
+- [x] Add conversion rate calculation (Estimates to Invoices)
+- [x] Add top customers by revenue query
+- [x] Add invoice status distribution query
+
+### Phase 2 - Dashboard Layout and KPIs
+- [x] Create SalesDashboard.tsx page component
+- [x] Add route for /sales/dashboard in App.tsx
+- [x] Design dashboard layout with grid system
+- [x] Create 4 KPI summary cards (Total Revenue, Paid Invoices, Pending, Overdue)
+- [x] Add date range filter for dashboard data
+
+### Phase 3 - Revenue Charts
+- [x] Create monthly revenue line chart with Recharts
+- [x] Add revenue trend comparison (current vs previous period)
+- [x] Implement interactive tooltips for data points
+- [x] Add chart legends and axis labels
+- [x] Create revenue by customer bar chart
+
+### Phase 4 - Conversion and Distribution
+- [x] Create estimate-to-invoice conversion rate chart
+- [x] Add invoice status distribution pie chart
+- [x] Create payment status donut chart
+- [x] Add sales pipeline visualization
+- [x] Implement chart color schemes
+
+### Phase 5 - Top Customers and Finalization
+- [x] Create top 10 customers table by revenue
+- [x] Add customer details with total invoices and payments
+- [x] Implement sorting and filtering for customer table
+- [x] Add export functionality for dashboard data
+- [x] Test all charts and save checkpoint
+
+## Date Range Filter for Sales Dashboard (Complete)
+
+### Phase 1 - Backend Updates
+- [x] Update salesDashboard.stats endpoint to accept startDate and endDate parameters
+- [x] Filter invoices by date range in revenue calculations
+- [x] Filter estimates by date range in conversion rate
+- [x] Adjust monthly revenue calculation based on selected range
+- [x] Update top customers calculation with date filter
+
+### Phase 2 - DateRangePicker Component
+- [x] Create DateRangePicker component with preset buttons
+- [x] Add preset options (Last 7 Days, Last 30 Days, Last 3 Months, Last 6 Months, Last Year, All Time)
+- [x] Implement custom date range selection with calendar
+- [x] Add "Apply" and "Reset" buttons
+- [x] Style component to match dashboard design
+
+### Phase 3 - Integration and Testing
+- [x] Add DateRangePicker to Sales Dashboard header
+- [x] Connect date range state to dashboard queries
+- [x] Update all charts when date range changes
+- [x] Add loading states during data refresh
+- [x] Display selected date range in dashboard header
+- [x] Test all preset options and custom ranges
+- [x] Save checkpoint

@@ -1735,6 +1735,112 @@ export const appRouter = router({
   }),
 
   // =====================================================
+  // SALES DASHBOARD
+  // =====================================================
+  salesDashboard: router({
+    stats: protectedProcedure
+      .input(z.object({
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
+      }).optional())
+      .query(async ({ input }) => {
+      let invoices = await db.getAllInvoices();
+      let estimates = await db.getAllEstimates();
+      const customers = await db.getAllCustomers();
+      
+      // Apply date range filter if provided
+      if (input?.startDate && input?.endDate) {
+        const startDate = new Date(input.startDate);
+        const endDate = new Date(input.endDate);
+        
+        invoices = invoices.filter(inv => {
+          const invDate = new Date(inv.date);
+          return invDate >= startDate && invDate <= endDate;
+        });
+        
+        estimates = estimates.filter(est => {
+          const estDate = new Date(est.date);
+          return estDate >= startDate && estDate <= endDate;
+        });
+      }
+      
+      // Calculate total revenue (paid invoices)
+      const paidInvoices = invoices.filter(inv => inv.status === "Paid");
+      const totalRevenue = paidInvoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+      
+      // Calculate pending and overdue amounts
+      const pendingInvoices = invoices.filter(inv => inv.status === "Unpaid" || inv.status === "Partially Paid");
+      const pendingAmount = pendingInvoices.reduce((sum, inv) => sum + ((inv.total || 0) - (inv.amountPaid || 0)), 0);
+      
+      const overdueInvoices = invoices.filter(inv => inv.status === "Overdue");
+      const overdueAmount = overdueInvoices.reduce((sum, inv) => sum + ((inv.total || 0) - (inv.amountPaid || 0)), 0);
+      
+      // Calculate conversion rate
+      const acceptedEstimates = estimates.filter(est => est.status === "Accepted").length;
+      const conversionRate = estimates.length > 0 ? (acceptedEstimates / estimates.length) * 100 : 0;
+      
+      // Monthly revenue (last 6 months)
+      const monthlyRevenue = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const month = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+        const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+        
+        const monthInvoices = paidInvoices.filter(inv => {
+          const invDate = new Date(inv.date);
+          return invDate >= monthStart && invDate <= monthEnd;
+        });
+        
+        const revenue = monthInvoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+        
+        monthlyRevenue.push({
+          month: month.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          revenue: revenue / 100, // Convert cents to dollars
+        });
+      }
+      
+      // Invoice status distribution
+      const statusDistribution = [
+        { name: 'Paid', value: invoices.filter(inv => inv.status === 'Paid').length },
+        { name: 'Unpaid', value: invoices.filter(inv => inv.status === 'Unpaid').length },
+        { name: 'Partially Paid', value: invoices.filter(inv => inv.status === 'Partially Paid').length },
+        { name: 'Overdue', value: invoices.filter(inv => inv.status === 'Overdue').length },
+        { name: 'Draft', value: invoices.filter(inv => inv.status === 'Draft').length },
+      ].filter(item => item.value > 0);
+      
+      // Top customers by revenue
+      const customerRevenue = customers.map(customer => {
+        const customerInvoices = paidInvoices.filter(inv => inv.customerId === customer.id);
+        const revenue = customerInvoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+        return {
+          id: customer.id,
+          name: customer.company,
+          revenue: revenue / 100,
+          invoiceCount: customerInvoices.length,
+        };
+      }).filter(c => c.revenue > 0)
+        .sort((a, b) => b.revenue - a.revenue)
+        .slice(0, 10);
+      
+      return {
+        totalRevenue: totalRevenue / 100,
+        paidInvoicesCount: paidInvoices.length,
+        pendingAmount: pendingAmount / 100,
+        pendingInvoicesCount: pendingInvoices.length,
+        overdueAmount: overdueAmount / 100,
+        overdueInvoicesCount: overdueInvoices.length,
+        conversionRate: Math.round(conversionRate * 10) / 10,
+        totalEstimates: estimates.length,
+        acceptedEstimates,
+        monthlyRevenue,
+        statusDistribution,
+        topCustomers: customerRevenue,
+      };
+    }),
+  }),
+
+  // =====================================================
   // AUDIT TRAIL
   // =====================================================
   audit: router({
