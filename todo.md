@@ -529,3 +529,71 @@
 - [ ] Validate activity tracking
 - [ ] Test import/export functionality
 - [ ] Perform end-to-end CRM workflow testing
+
+## Phase 3 - Projects Module (In Progress)
+
+### Phase 3.1 - Database Schema & Backend API
+- [x] Design projects table schema (name, description, customer, status, dates, budget)
+- [x] Design project_tasks table schema (title, description, status, assignee, priority, due date)
+- [x] Design project_milestones table schema (name, description, due date, status)
+- [x] Design time_entries table schema (project, task, user, hours, date, description)
+- [x] Create database migrations with pnpm db:push
+- [x] Add project CRUD functions to server/db.ts
+- [x] Add task CRUD functions to server/db.ts
+- [x] Add milestone CRUD functions to server/db.ts
+- [x] Add time entry CRUD functions to server/db.ts
+- [x] Create projects router in server/routers.ts with all endpoints
+
+### Phase 3.2 - Enhanced Projects Page
+- [x] Add summary cards (Total Projects, Active, Completed, On Hold)
+- [x] Implement project status filters (All, Active, Completed, On Hold, Cancelled)
+- [x] Add search functionality by project name and customer
+- [x] Create projects table with customer, status, progress, budget columns
+- [x] Add bulk selection and bulk actions
+- [x] Implement project creation dialog with customer selection
+- [x] Add project status badges and progress indicators
+
+### Phase 3.3 - Project Detail Page with Kanban Board
+- [ ] Create ProjectDetail page with comprehensive layout
+- [ ] Display project header with name, customer, status, dates
+- [ ] Show project statistics (Tasks, Completed, Hours Logged, Budget Used)
+- [ ] Implement Kanban board for task management (To Do, In Progress, Done)
+- [ ] Add drag-and-drop functionality for tasks between columns
+- [ ] Create task creation dialog with assignment and priority
+- [ ] Display task cards with assignee, priority, due date
+
+### Phase 3.4 - Task Management Features
+- [ ] Implement task detail view with full information
+- [ ] Add task assignment to team members
+- [ ] Create task priority system (Low, Medium, High, Urgent)
+- [ ] Add task status tracking (To Do, In Progress, Done, Blocked)
+- [ ] Implement task comments and activity log
+- [ ] Add task attachments support
+- [ ] Create task filtering and sorting options
+
+### Phase 3.5 - Milestones & Time Tracking
+- [ ] Create milestones section in project detail
+- [ ] Add milestone creation with due dates
+- [ ] Implement milestone progress tracking
+- [ ] Create time entry logging interface
+- [ ] Add time tracking per task
+- [ ] Display time summary by user and task
+- [ ] Create time reports and exports
+
+### Phase 3.6 - Integration with Customers & Invoices
+- [ ] Link projects to customers in database
+- [ ] Display customer projects in CustomerDetail page
+- [ ] Add "Create Invoice from Project" functionality
+- [ ] Implement project billing based on time entries
+- [ ] Create project-based invoice line items
+- [ ] Add project reference to invoices
+
+### Phase 3.7 - Testing & Delivery
+- [ ] Test project CRUD operations
+- [ ] Verify Kanban board drag-and-drop
+- [ ] Test task management features
+- [ ] Validate milestone tracking
+- [ ] Test time entry logging
+- [ ] Verify customer-project integration
+- [ ] Test invoice creation from projects
+- [ ] Perform end-to-end workflow testing

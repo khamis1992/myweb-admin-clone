@@ -389,6 +389,27 @@ export const appRouter = router({
       return await db.getAllProjects();
     }),
     
+    stats: protectedProcedure.query(async () => {
+      const projects = await db.getAllProjects();
+      const total = projects.length;
+      const notStarted = projects.filter(p => p.status === "Not Started").length;
+      const inProgress = projects.filter(p => p.status === "In Progress").length;
+      const onHold = projects.filter(p => p.status === "On Hold").length;
+      const finished = projects.filter(p => p.status === "Finished").length;
+      const cancelled = projects.filter(p => p.status === "Cancelled").length;
+      
+      return {
+        total,
+        notStarted,
+        inProgress,
+        onHold,
+        finished,
+        cancelled,
+        active: inProgress,
+        completed: finished,
+      };
+    }),
+    
     getById: protectedProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
