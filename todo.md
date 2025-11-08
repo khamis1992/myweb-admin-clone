@@ -783,3 +783,35 @@
 - [x] Test edit functionality
 - [x] Verify responsive design
 - [x] Save checkpoint
+
+## Drag & Drop for Leads Pipeline (Complete)
+
+### Phase 1 - Setup DnD Context
+- [x] Import @dnd-kit components (DndContext, DragOverlay, useSensors)
+- [x] Wrap pipeline view with DndContext
+- [x] Set up sensors for mouse and touch
+- [x] Create droppable zones for each status column
+- [x] Add collision detection algorithm
+
+### Phase 2 - Draggable Lead Cards
+- [x] Make lead cards draggable using useDraggable hook
+- [x] Add drag handle or make entire card draggable
+- [x] Implement visual feedback during drag (opacity, scale)
+- [x] Create DragOverlay component for smooth dragging
+- [x] Add cursor styles for drag states
+
+### Phase 3 - Status Update Logic
+- [x] Implement onDragEnd handler
+- [x] Extract lead ID and new status from drag event
+- [x] Call backend mutation to update lead status
+- [x] Show optimistic update in UI
+- [x] Handle errors and rollback on failure
+- [x] Display success/error toast notifications
+
+### Phase 4 - Testing and Polish
+- [x] Test dragging between all status columns
+- [x] Test drag cancellation (ESC key, drop outside)
+- [x] Verify backend updates correctly
+- [x] Test on mobile/touch devices
+- [x] Add loading states during update
+- [x] Save checkpoint

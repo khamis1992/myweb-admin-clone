@@ -36,6 +36,18 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, UserPlus, TrendingUp, LayoutGrid, List, Flame, Droplet, Snowflake, Building2, Mail, Phone } from "lucide-react";
 import { useLocation } from "wouter";
+import {
+  DndContext,
+  DragOverlay,
+  closestCorners,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragStartEvent,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 
 const STATUS_COLORS = {
   new: "bg-blue-500",
@@ -57,6 +69,16 @@ export default function Leads() {
   const [, navigate] = useLocation();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'table' | 'pipeline'>('pipeline');
+  const [activeLead, setActiveLead] = useState<any>(null);
+  
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor)
+  );
   const [formData, setFormData] = useState({
     name: "",
     company: "",
@@ -109,8 +131,43 @@ export default function Leads() {
     toast.info("Lead conversion feature coming soon");
   };
 
+  const updateMutation = trpc.leads.update.useMutation({
+    onSuccess: () => {
+      utils.leads.list.invalidate();
+      toast.success("Lead status updated successfully");
+    },
+    onError: (error) => {
+      toast.error(`Failed to update lead: ${error.message}`);
+    },
+  });
+
   const handleStatusChange = (id: number, statusId: number) => {
-    toast.info("Status update feature coming soon");
+    updateMutation.mutate({ id, statusId });
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const { active } = event;
+    const lead = leads?.find((l: any) => l.id === active.id);
+    setActiveLead(lead);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveLead(null);
+
+    if (!over) return;
+
+    const leadId = active.id as number;
+    const newStatusId = over.id as number;
+
+    const lead = leads?.find((l: any) => l.id === leadId);
+    if (lead && lead.statusId !== newStatusId) {
+      handleStatusChange(leadId, newStatusId);
+    }
+  };
+
+  const handleDragCancel = () => {
+    setActiveLead(null);
   };
 
   const formatCurrency = (amount: number | null) => {
@@ -228,11 +285,18 @@ export default function Leads() {
         </div>
 
         {viewMode === 'pipeline' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+            onDragCancel={handleDragCancel}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {leadStatuses?.map((status: any) => {
               const statusLeads = leads?.filter((l: any) => l.statusId === status.id) || [];
               return (
-                <Card key={status.id} className="flex flex-col">
+                <DroppableColumn key={status.id} id={status.id} status={status} count={statusLeads.length}>
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-sm font-medium">{status.name}</CardTitle>
@@ -249,45 +313,40 @@ export default function Leads() {
                       </div>
                     ) : (
                       statusLeads.map((lead: any) => (
-                        <Card
+                        <DraggableLeadCard
                           key={lead.id}
-                          className="p-3 cursor-pointer hover:shadow-md transition-shadow"
-                          onClick={() => navigate(`/leads/${lead.id}`)}
-                        >
-                          <div className="space-y-2">
-                            <div className="font-medium text-sm truncate">{lead.name}</div>
-                            {lead.company && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Building2 className="h-3 w-3" />
-                                <span className="truncate">{lead.company}</span>
-                              </div>
-                            )}
-                            {lead.email && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Mail className="h-3 w-3" />
-                                <span className="truncate">{lead.email}</span>
-                              </div>
-                            )}
-                            {lead.phone && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Phone className="h-3 w-3" />
-                                <span className="truncate">{lead.phone}</span>
-                              </div>
-                            )}
-                            {(lead as any).leadValue && (
-                              <div className="text-xs font-medium text-green-600">
-                                {formatCurrency((lead as any).leadValue)}
-                              </div>
-                            )}
-                          </div>
-                        </Card>
+                          lead={lead}
+                          onNavigate={() => navigate(`/leads/${lead.id}`)}
+                          formatCurrency={formatCurrency}
+                        />
                       ))
                     )}
                   </CardContent>
-                </Card>
+                </DroppableColumn>
               );
             })}
           </div>
+          <DragOverlay>
+            {activeLead ? (
+              <Card className="p-3 shadow-lg opacity-90 cursor-grabbing">
+                <div className="space-y-2">
+                  <div className="font-medium text-sm truncate">{activeLead.name}</div>
+                  {activeLead.company && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Building2 className="h-3 w-3" />
+                      <span className="truncate">{activeLead.company}</span>
+                    </div>
+                  )}
+                  {activeLead.leadValue && (
+                    <div className="text-xs font-medium text-green-600">
+                      {formatCurrency(activeLead.leadValue)}
+                    </div>
+                  )}
+                </div>
+              </Card>
+            ) : null}
+          </DragOverlay>
+          </DndContext>
         )}
 
         {viewMode === 'table' && (
@@ -495,5 +554,89 @@ export default function Leads() {
         </Dialog>
       </div>
     </DashboardLayout>
+  );
+}
+
+// Helper component for droppable columns
+function DroppableColumn({ id, status, count, children }: { id: number; status: any; count: number; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: id,
+  });
+
+  return (
+    <Card
+      ref={setNodeRef}
+      className={`flex flex-col transition-colors ${
+        isOver ? 'ring-2 ring-primary ring-offset-2' : ''
+      }`}
+    >
+      {children}
+    </Card>
+  );
+}
+
+// Helper component for draggable lead cards
+function DraggableLeadCard({
+  lead,
+  onNavigate,
+  formatCurrency,
+}: {
+  lead: any;
+  onNavigate: () => void;
+  formatCurrency: (amount: number | null) => string;
+}) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: lead.id,
+  });
+
+  const style = transform
+    ? {
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        opacity: isDragging ? 0.5 : 1,
+        cursor: isDragging ? 'grabbing' : 'grab',
+      }
+    : undefined;
+
+  return (
+    <Card
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="p-3 hover:shadow-md transition-shadow"
+      onClick={(e) => {
+        // Prevent navigation during drag
+        if (!isDragging) {
+          onNavigate();
+        }
+      }}
+    >
+      <div className="space-y-2">
+        <div className="font-medium text-sm truncate">{lead.name}</div>
+        {lead.company && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Building2 className="h-3 w-3" />
+            <span className="truncate">{lead.company}</span>
+          </div>
+        )}
+        {lead.email && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Mail className="h-3 w-3" />
+            <span className="truncate">{lead.email}</span>
+          </div>
+        )}
+        {lead.phone && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Phone className="h-3 w-3" />
+            <span className="truncate">{lead.phone}</span>
+          </div>
+        )}
+        {lead.leadValue && (
+          <div className="text-xs font-medium text-green-600">
+            {formatCurrency(lead.leadValue)}
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }
