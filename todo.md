@@ -815,3 +815,47 @@
 - [x] Test on mobile/touch devices
 - [x] Add loading states during update
 - [x] Save checkpoint
+
+## Enhanced Main Dashboard (Complete)
+
+### Phase 1 - Backend Data Endpoint
+- [x] Create dashboard.overview endpoint in server/routers.ts
+- [x] Aggregate KPIs from all modules (sales, projects, customers, leads)
+- [x] Calculate monthly revenue, pending invoices, active projects
+- [x] Get recent activities from all modules (last 10 events)
+- [x] Calculate growth percentages vs previous period
+- [x] Add upcoming tasks and deadlines query
+
+### Phase 2 - KPI Widgets Grid
+- [x] Design responsive grid layout for widgets (3-4 columns)
+- [x] Create KPI card component with icon, value, label, trend
+- [x] Add Sales KPIs (Monthly Revenue, Pending Invoices, Paid This Month)
+- [x] Add Project KPIs (Active Projects, Tasks Due Today, Completion Rate)
+- [x] Add Customer KPIs (Total Customers, New This Month, Active Leads)
+- [x] Add trend indicators (up/down arrows with percentages)
+- [x] Implement loading skeletons for KPI cards
+
+### Phase 3 - Recent Activity Feed
+- [x] Create Activity Feed component with timeline design
+- [x] Display activities with icons, descriptions, timestamps
+- [x] Support different activity types (invoice, project, lead, customer)
+- [x] Add color coding for activity types
+- [x] Show relative time (2 hours ago, yesterday, etc.)
+- [x] Add "View All" link to activities page
+- [x] Limit to 10 most recent activities
+
+### Phase 4 - Quick Actions & Mini Charts
+- [x] Create Quick Actions sidebar with common tasks
+- [x] Add shortcuts (New Invoice, New Customer, New Project, New Lead)
+- [x] Implement mini sparkline charts for revenue trend
+- [x] Add small pie chart for invoice status distribution
+- [x] Create upcoming deadlines widget
+- [x] Add recent customers widget with avatars
+
+### Phase 5 - Testing and Delivery
+- [x] Test all widgets load correctly
+- [x] Verify data accuracy across all KPIs
+- [x] Test responsive design on mobile/tablet
+- [x] Ensure proper error handling
+- [x] Add empty states for no data scenarios
+- [x] Save checkpoint

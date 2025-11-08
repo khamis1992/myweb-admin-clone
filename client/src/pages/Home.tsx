@@ -2,7 +2,8 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle, FileCheck, FileSignature, UserPlus, UsersRound, DollarSign, HardDrive, Clock, TrendingUp, ListTodo, Receipt, Calendar } from "lucide-react";
+import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVertical, Plus, Trash2, Check, HelpCircle, FileCheck, FileSignature, UserPlus, UsersRound, DollarSign, HardDrive, Clock, TrendingUp, ListTodo, Receipt, Calendar, ArrowRight, Activity } from "lucide-react";
+import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { SortableWidget } from "@/components/SortableWidget";
 import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
@@ -271,6 +272,7 @@ function SortableWidgetItem({ id, children }: { id: string; children: React.Reac
 }
 
 export default function Home() {
+  const [, navigate] = useLocation();
   const { data: stats, isLoading: statsLoading } = trpc.dashboard.stats.useQuery();
   const { data: presets, isLoading: presetsLoading } = trpc.dashboard.getPresets.useQuery();
   const { data: defaultPreset } = trpc.dashboard.getDefaultPreset.useQuery();
@@ -579,16 +581,46 @@ export default function Home() {
                 <p className="text-sm text-muted-foreground">Loading...</p>
               ) : recentActivity && recentActivity.length > 0 ? (
                 <div className="space-y-3">
-                  {recentActivity.map((activity: any) => (
-                    <div key={activity.id} className="flex items-start gap-3 text-sm">
-                      <div className="flex-1">
-                        <p className="font-medium">{activity.action}</p>
-                        <p className="text-muted-foreground text-xs">
-                          {activity.module} • {new Date(activity.createdAt).toLocaleString()}
-                        </p>
+                  {recentActivity.map((activity: any) => {
+                    const getActivityIcon = (module: string) => {
+                      switch (module.toLowerCase()) {
+                        case 'invoice':
+                        case 'invoices':
+                          return { icon: Receipt, color: 'text-orange-600', bg: 'bg-orange-100' };
+                        case 'customer':
+                        case 'customers':
+                          return { icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' };
+                        case 'project':
+                        case 'projects':
+                          return { icon: Briefcase, color: 'text-green-600', bg: 'bg-green-100' };
+                        case 'lead':
+                        case 'leads':
+                          return { icon: UserPlus, color: 'text-pink-600', bg: 'bg-pink-100' };
+                        case 'task':
+                        case 'tasks':
+                          return { icon: CheckSquare, color: 'text-purple-600', bg: 'bg-purple-100' };
+                        case 'estimate':
+                        case 'estimates':
+                          return { icon: FileCheck, color: 'text-cyan-600', bg: 'bg-cyan-100' };
+                        default:
+                          return { icon: Activity, color: 'text-gray-600', bg: 'bg-gray-100' };
+                      }
+                    };
+                    const { icon: Icon, color, bg } = getActivityIcon(activity.module);
+                    return (
+                      <div key={activity.id} className="flex items-start gap-3 text-sm">
+                        <div className={`p-2 rounded-lg ${bg}`}>
+                          <Icon className={`h-4 w-4 ${color}`} />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium">{activity.action}</p>
+                          <p className="text-muted-foreground text-xs">
+                            {activity.module} • {new Date(activity.createdAt).toLocaleString()}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -603,17 +635,53 @@ export default function Home() {
               <CardTitle>Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <button className="w-full text-left px-4 py-2 rounded-md hover:bg-accent transition-colors">
-                Create New Invoice
+              <button
+                onClick={() => navigate('/invoices')}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-md hover:bg-accent transition-colors group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-orange-100 group-hover:bg-orange-200 transition-colors">
+                    <Receipt className="h-4 w-4 text-orange-600" />
+                  </div>
+                  <span className="font-medium">Create New Invoice</span>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
               </button>
-              <button className="w-full text-left px-4 py-2 rounded-md hover:bg-accent transition-colors">
-                Add New Customer
+              <button
+                onClick={() => navigate('/customers')}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-md hover:bg-accent transition-colors group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-blue-100 group-hover:bg-blue-200 transition-colors">
+                    <Users className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <span className="font-medium">Add New Customer</span>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
               </button>
-              <button className="w-full text-left px-4 py-2 rounded-md hover:bg-accent transition-colors">
-                Create New Project
+              <button
+                onClick={() => navigate('/projects')}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-md hover:bg-accent transition-colors group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-green-100 group-hover:bg-green-200 transition-colors">
+                    <Briefcase className="h-4 w-4 text-green-600" />
+                  </div>
+                  <span className="font-medium">Create New Project</span>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
               </button>
-              <button className="w-full text-left px-4 py-2 rounded-md hover:bg-accent transition-colors">
-                Add New Task
+              <button
+                onClick={() => navigate('/leads')}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-md hover:bg-accent transition-colors group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-pink-100 group-hover:bg-pink-200 transition-colors">
+                    <UserPlus className="h-4 w-4 text-pink-600" />
+                  </div>
+                  <span className="font-medium">Add New Lead</span>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
               </button>
             </CardContent>
           </Card>
