@@ -172,7 +172,7 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     icon: Receipt,
     color: "text-orange-600",
     bgColor: "bg-orange-100",
-    getValue: (stats) => `$${(stats?.outstandingInvoicesAmount || 0).toFixed(2)}`,
+    getValue: (stats) => `$${Number(stats?.outstandingInvoicesAmount || 0).toFixed(2)}`,
   },
   {
     id: "pastDueInvoices",
@@ -180,7 +180,7 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     icon: Calendar,
     color: "text-red-600",
     bgColor: "bg-red-100",
-    getValue: (stats) => `$${(stats?.pastDueInvoicesAmount || 0).toFixed(2)}`,
+    getValue: (stats) => `$${Number(stats?.pastDueInvoicesAmount || 0).toFixed(2)}`,
   },
   {
     id: "paidInvoices",
@@ -188,7 +188,7 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     icon: CheckSquare,
     color: "text-green-600",
     bgColor: "bg-green-100",
-    getValue: (stats) => `$${(stats?.paidInvoicesAmount || 0).toFixed(2)}`,
+    getValue: (stats) => `$${Number(stats?.paidInvoicesAmount || 0).toFixed(2)}`,
   },
 ];
 

@@ -618,7 +618,7 @@ export async function getDashboardStats() {
     db.select({ total: sql<number>`COALESCE(sum(amount), 0)` }).from(expenses),
     // New statistics
     db.select({ count: sql<number>`count(*)` }).from(invoices).where(or(eq(invoices.status, "Unpaid"), eq(invoices.status, "Partially Paid"), eq(invoices.status, "Overdue"))),
-    db.select({ count: sql<number>`count(*)` }).from(leads).where(eq(leads.status, "Customer")),
+    db.select({ count: sql<number>`count(*)` }).from(leads).where(eq(leads.isCustomer, true)),
     db.select({ count: sql<number>`count(*)` }).from(projects).where(eq(projects.status, "In Progress")),
     db.select({ count: sql<number>`count(*)` }).from(tasks).where(eq(tasks.status, "Not Started")),
     // Invoice status breakdown

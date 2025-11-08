@@ -867,3 +867,9 @@
 - [x] Ensure proper error handling
 - [x] Add empty states for no data scenarios
 - [x] Save checkpoint
+
+## Fix Leads Count Query Error (Complete)
+- [x] Find the leads count query with empty where clause
+- [x] Fix the SQL query syntax
+- [x] Test the dashboard loads without errors
+- [x] Save checkpoint
