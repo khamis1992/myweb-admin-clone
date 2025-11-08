@@ -6,6 +6,7 @@ import { getDb } from "./db";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { getRoles, getUserRoles } from "./db";
 import { notifications } from "../drizzle/schema";
 import { eq, and, desc, or, sql } from "drizzle-orm";
 
@@ -109,6 +110,17 @@ export const appRouter = router({
     recentActivity: protectedProcedure.query(async () => {
       return await db.getRecentActivity(10);
     }),
+    
+    // Get calendar events for a specific month
+    calendarEvents: protectedProcedure
+      .input(z.object({
+        year: z.number(),
+        month: z.number().min(1).max(12),
+      }))
+      .query(async ({ input }) => {
+        const { getCalendarEvents } = await import('./calendarEvents');
+        return await getCalendarEvents(input.year, input.month);
+      }),
     
     // Get all presets for the current user
     getPresets: protectedProcedure.query(async ({ ctx }) => {
@@ -349,16 +361,17 @@ export const appRouter = router({
       }),
     
     listGroups: protectedProcedure.query(async () => {
-      return await db.getCustomerGroups();
+      return await db.getAllCustomerGroups();
     }),
     
     createGroup: protectedProcedure
       .input(z.object({
         name: z.string(),
         description: z.string().optional(),
+        color: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        await db.createCustomerGroup(input.name, input.description);
+        await db.createCustomerGroup(input);
         return { success: true };
       }),
     
@@ -367,9 +380,11 @@ export const appRouter = router({
         id: z.number(),
         name: z.string(),
         description: z.string().optional(),
+        color: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        await db.updateCustomerGroup(input.id, input.name, input.description);
+        const { id, ...data } = input;
+        await db.updateCustomerGroup(id, data);
         return { success: true };
       }),
     
@@ -378,6 +393,37 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         await db.deleteCustomerGroup(input.id);
         return { success: true };
+      }),
+    
+    bulkDeleteGroups: protectedProcedure
+      .input(z.object({ ids: z.array(z.number()) }))
+      .mutation(async ({ input }) => {
+        await db.bulkDeleteCustomerGroups(input.ids);
+        return { success: true };
+      }),
+    
+    assignToGroup: protectedProcedure
+      .input(z.object({
+        customerId: z.number(),
+        groupId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.assignCustomerToGroup(input.customerId, input.groupId);
+      }),
+    
+    removeFromGroup: protectedProcedure
+      .input(z.object({
+        customerId: z.number(),
+        groupId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.removeCustomerFromGroup(input.customerId, input.groupId);
+      }),
+    
+    getCustomerGroups: protectedProcedure
+      .input(z.object({ customerId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getCustomerGroups(input.customerId);
       }),
   }),
 
@@ -1433,7 +1479,7 @@ export const appRouter = router({
   // =====================================================
   roles: router({
     list: protectedProcedure.query(async () => {
-      return await db.getRoles();
+      return await getRoles();
     }),
     create: protectedProcedure
       .input(z.object({
@@ -1581,7 +1627,7 @@ export const appRouter = router({
   // User Role Assignments
   userRoles: router({
     list: protectedProcedure.query(async () => {
-      return await db.getUserRoles();
+      return await getUserRoles();
     }),
     assign: protectedProcedure
       .input(z.object({

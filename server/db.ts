@@ -216,25 +216,112 @@ export async function deleteCustomer(id: number) {
 export async function getAllCustomerGroups() {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(customerGroups).orderBy(asc(customerGroups.name));
+  
+  try {
+    const groups = await db.select().from(customerGroups).orderBy(asc(customerGroups.name));
+    
+    // Get customer count for each group
+    const groupsWithCount = await Promise.all(
+      groups.map(async (group) => {
+        try {
+          const members = await db.select()
+            .from(customerGroupMembers)
+            .where(eq(customerGroupMembers.groupId, group.id));
+          
+          return {
+            ...group,
+            customerCount: members.length,
+          };
+        } catch (error) {
+          // If customerGroupMembers table doesn't exist, return 0
+          return {
+            ...group,
+            customerCount: 0,
+          };
+        }
+      })
+    );
+    
+    return groupsWithCount;
+  } catch (error) {
+    console.error('[getAllCustomerGroups] Error:', error);
+    return [];
+  }
 }
 
-export async function createCustomerGroup(name: string) {
+export async function createCustomerGroup(data: { name: string; description?: string; color?: string }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  await db.insert(customerGroups).values({ name });
+  await db.insert(customerGroups).values(data);
 }
 
-export async function updateCustomerGroup(id: number, name: string) {
+export async function updateCustomerGroup(id: number, data: { name: string; description?: string; color?: string }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  await db.update(customerGroups).set({ name }).where(eq(customerGroups.id, id));
+  await db.update(customerGroups).set(data).where(eq(customerGroups.id, id));
 }
 
 export async function deleteCustomerGroup(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.delete(customerGroups).where(eq(customerGroups.id, id));
+}
+
+export async function bulkDeleteCustomerGroups(ids: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(customerGroups).where(inArray(customerGroups.id, ids));
+}
+
+export async function assignCustomerToGroup(customerId: number, groupId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if already assigned
+  const existing = await db.select()
+    .from(customerGroupMembers)
+    .where(and(
+      eq(customerGroupMembers.customerId, customerId),
+      eq(customerGroupMembers.groupId, groupId)
+    ))
+    .limit(1);
+    
+  if (existing.length > 0) {
+    return { success: true, message: "Already assigned" };
+  }
+  
+  await db.insert(customerGroupMembers).values({ customerId, groupId });
+  return { success: true };
+}
+
+export async function removeCustomerFromGroup(customerId: number, groupId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(customerGroupMembers)
+    .where(and(
+      eq(customerGroupMembers.customerId, customerId),
+      eq(customerGroupMembers.groupId, groupId)
+    ));
+    
+  return { success: true };
+}
+
+export async function getCustomerGroups(customerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    id: customerGroups.id,
+    name: customerGroups.name,
+    description: customerGroups.description,
+    color: customerGroups.color,
+  })
+  .from(customerGroupMembers)
+  .innerJoin(customerGroups, eq(customerGroupMembers.groupId, customerGroups.id))
+  .where(eq(customerGroupMembers.customerId, customerId));
+  
+  return result;
 }
 
 // =====================================================
@@ -603,7 +690,13 @@ export async function getDashboardStats() {
     proposalsByStatus,
     outstandingInvoices,
     pastDueInvoices,
-    paidInvoices
+    paidInvoices,
+    monthlyRevenue,
+    customersByStatus,
+    projectsByStatus,
+    tasksByStatus,
+    leadsByStatus,
+    ticketsByStatus
   ] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(customers),
     db.select({ count: sql<number>`count(*)` }).from(projects),
@@ -639,7 +732,43 @@ export async function getDashboardStats() {
     // Invoice amounts
     db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(or(eq(invoices.status, "Unpaid"), eq(invoices.status, "Partially Paid"))),
     db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Overdue")),
-    db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Paid"))
+    db.select({ total: sql<number>`COALESCE(sum(total), 0)` }).from(invoices).where(eq(invoices.status, "Paid")),
+    // Monthly revenue trend (last 6 months)
+    db.select({ 
+      month: sql<string>`DATE_FORMAT(date, '%Y-%m')`,
+      total: sql<number>`COALESCE(sum(total), 0)`
+    }).from(invoices)
+      .where(and(
+        eq(invoices.status, "Paid"),
+        sql`date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)`
+      ))
+      .groupBy(sql`DATE_FORMAT(date, '%Y-%m')`)
+      .orderBy(sql`DATE_FORMAT(date, '%Y-%m')`),
+    // Customer status breakdown (active/inactive based on active field)
+    db.select({ 
+      active: customers.active,
+      count: sql<number>`count(*)`
+    }).from(customers).groupBy(customers.active),
+    // Project status breakdown
+    db.select({ 
+      status: projects.status,
+      count: sql<number>`count(*)`
+    }).from(projects).groupBy(projects.status),
+    // Task status breakdown
+    db.select({ 
+      status: tasks.status,
+      count: sql<number>`count(*)`
+    }).from(tasks).groupBy(tasks.status),
+    // Lead status breakdown
+    db.select({ 
+      status: leads.status,
+      count: sql<number>`count(*)`
+    }).from(leads).groupBy(leads.status),
+    // Ticket status breakdown
+    db.select({ 
+      status: tickets.status,
+      count: sql<number>`count(*)`
+    }).from(tickets).groupBy(tickets.status)
   ]);
 
   // Process status breakdowns
@@ -658,12 +787,50 @@ export async function getDashboardStats() {
     proposalStatusMap[item.status] = item.count;
   });
 
+  // Process monthly revenue trend
+  const revenueByMonth = monthlyRevenue.map((item: any) => item.total);
+
+  // Process customer status breakdown
+  const customerStatusMap: Record<string, number> = {};
+  customersByStatus.forEach((item: any) => {
+    const status = item.active === 1 || item.active === true ? 'Active' : 'Inactive';
+    customerStatusMap[status] = item.count;
+  });
+
+  // Process project status breakdown
+  const projectStatusMap: Record<string, number> = {};
+  projectsByStatus.forEach((item: any) => {
+    projectStatusMap[item.status] = item.count;
+  });
+
+  // Process task status breakdown
+  const taskStatusMap: Record<string, number> = {};
+  tasksByStatus.forEach((item: any) => {
+    taskStatusMap[item.status] = item.count;
+  });
+
+  // Process lead status breakdown
+  const leadStatusMap: Record<string, number> = {};
+  leadsByStatus.forEach((item: any) => {
+    leadStatusMap[item.status] = item.count;
+  });
+
+  // Process ticket status breakdown
+  const ticketStatusMap: Record<string, number> = {};
+  ticketsByStatus.forEach((item: any) => {
+    ticketStatusMap[item.status] = item.count;
+  });
+
+  // Calculate total tickets from status map
+  const totalTicketsCount = Object.values(ticketStatusMap).reduce((sum: number, count: number) => sum + count, 0);
+
   return {
     totalCustomers: totalCustomers[0]?.count || 0,
     totalProjects: totalProjects[0]?.count || 0,
     totalTasks: totalTasks[0]?.count || 0,
     totalInvoices: totalInvoices[0]?.count || 0,
     openTickets: openTickets[0]?.count || 0,
+    totalTickets: totalTicketsCount,
     totalEstimates: totalEstimates[0]?.count || 0,
     totalProposals: totalProposals[0]?.count || 0,
     totalLeads: totalLeads[0]?.count || 0,
@@ -699,7 +866,17 @@ export async function getDashboardStats() {
     // Invoice amounts
     outstandingInvoicesAmount: outstandingInvoices[0]?.total || 0,
     pastDueInvoicesAmount: pastDueInvoices[0]?.total || 0,
-    paidInvoicesAmount: paidInvoices[0]?.total || 0
+    paidInvoicesAmount: paidInvoices[0]?.total || 0,
+    // Revenue trend
+    revenueByMonth,
+    invoiceStatusMap,
+    estimateStatusMap,
+    proposalStatusMap,
+    customerStatusMap,
+    projectStatusMap,
+    taskStatusMap,
+    leadStatusMap,
+    ticketStatusMap
   };
 }
 

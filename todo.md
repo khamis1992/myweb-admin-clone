@@ -873,3 +873,289 @@
 - [x] Fix the SQL query syntax
 - [x] Test the dashboard loads without errors
 - [x] Save checkpoint
+
+## Dashboard Enhancements (In Progress)
+
+### Phase 1 - Status Overview Cards
+- [x] Create StatusOverviewCard component
+- [x] Add Invoice status distribution card (Draft, Sent, Paid, Overdue, Cancelled)
+- [x] Add Estimate status distribution card (Draft, Sent, Accepted, Declined, Expired)
+- [x] Add Proposal status distribution card (Draft, Sent, Open, Accepted, Declined)
+- [x] Display percentages for each status
+- [x] Add colored icons for each status
+- [x] Implement grid layout for overview cards
+- [x] Add to dashboard as widgets
+
+### Phase 2 - Interactive Charts & Visualizations
+- [x] Install sparklines library (react-sparklines or similar)
+- [x] Create Sparkline component
+- [x] Add revenue trend sparkline to Total Revenue widget
+- [x] Test sparkline with demo data
+
+### Phase 3 - Calendar Widget
+- [x] Create backend endpoint for calendar events (tasks, invoices, project deadlines)
+- [x] Build CalendarWidget component with month view
+- [x] Display upcoming deadlines from projects
+- [x] Display due invoices for the month
+- [x] Display scheduled tasks
+- [x] Add event type indicators (colors/icons)
+- [x] Implement click-to-navigate functionality
+- [x] Add month navigation (prev/next)
+- [x] Integrate calendar into dashboard as widget
+- [x] Test calendar with real data
+- [x] Create mini donut chart component
+- [x] Integrate donut charts into Invoice Status Overview
+- [x] Integrate donut charts into Estimate Status Overview
+- [x] Integrate donut charts into Proposal Status Overview
+- [x] Integrate donut charts into Customer Status Overview
+- [x] Integrate donut charts into Project Status Overview
+- [x] Integrate donut charts into Task Status Overview
+- [x] Integrate donut charts into Lead Status Overview
+- [x] Integrate donut charts into Ticket Status Overview
+- [x] Test all donut charts
+- [x] Implement hover tooltips for donut chart segments
+- [x] Show status label, count, and percentage in tooltip
+- [x] Test tooltips on all Status Overview cards (verified code implementation)
+- [x] Create BarChart component for monthly revenue comparison
+- [x] Add bar chart widget to dashboard
+- [x] Test bar chart with revenue data
+- [x] Add legends to Status Overview donut charts
+- [x] Add Y-axis labels to bar chart
+- [x] Test legends and labels
+
+### Phase 3 - Calendar Widget
+- [ ] Install calendar library (react-big-calendar or similar)
+- [ ] Create Calendar widget component
+- [ ] Fetch upcoming deadlines from invoices
+- [ ] Fetch scheduled tasks from projects
+- [ ] Fetch due invoices
+- [ ] Display events with color coding
+- [ ] Add click handlers to navigate to details
+- [ ] Add to dashboard as widget
+
+### Phase 4 - Testing and Delivery
+- [ ] Test all new widgets
+- [ ] Verify responsive design
+- [ ] Test interactions and navigation
+- [ ] Save checkpoint
+
+## Dashboard Cleanup
+- [x] Remove duplicate invoice cards (Past Due Invoices, Paid Invoices, Outstanding Invoices)
+- [x] Keep only Invoice Status Overview card
+- [x] Test dashboard after cleanup
+
+## Dashboard Consolidation - Status Overview Cards
+- [x] Create Customers Status Overview (Active, Inactive)
+- [x] Create Projects Status Overview (Not Started, In Progress, On Hold, Finished, Cancelled)
+- [x] Create Tasks Status Overview (Not Started, In Progress, Testing, Awaiting Feedback, Complete)
+- [x] Create Leads Status Overview (New, Qualified, Converted, Lost)
+- [x] Create Tickets Status Overview (Open, In Progress, Answered, On Hold, Closed)
+- [x] Update backend getDashboardStats to include all status breakdowns
+- [x] Remove individual metric cards (Total Customers, Total Projects, etc.)
+- [x] Add new Status Overview cards to AVAILABLE_WIDGETS
+- [x] Test dashboard with new consolidated cards
+
+## Bug Fixes
+- [x] Fix TRPC error: Cannot convert undefined or null to object in getDashboardStats
+- [x] Add totalTickets calculation from status map
+- [x] Test dashboard after fix
+
+
+---
+
+## Missing Features from Original System (original-system-complete.md)
+
+### Tier 1: Core Business Operations (High Priority)
+
+#### Dashboard Enhancements
+- [ ] Add Storage Limit quota widget
+- [ ] Add Invoices Awaiting widget
+- [ ] Add Converted Leads widget
+- [ ] Add Projects In Progress widget
+- [ ] Add Tasks Not Finished widget
+- [ ] Implement Dashboard Tabs (My Tasks, My Projects, My Reminders, Tickets, Announcements, Latest Activity)
+- [ ] Add Timer functionality (Start Timer button)
+- [ ] Add "View all timesheets" link
+- [ ] Add "Mark all as read" functionality
+- [ ] Add Dashboard Options menu
+
+#### Tasks Module Enhancements
+- [ ] Implement Kanban view with status cards
+- [ ] Add "My Tasks" counter per status
+- [ ] Add Tasks Overview link
+- [ ] Implement Filters dropdown with saved filters
+- [ ] Add Bulk Actions (Mass Delete, Change Status, Change Priority, Change Assigned to, Toggle Billable, Manage Tags)
+- [ ] Add Priority column to tasks table
+- [ ] Implement task timer integration
+
+#### Projects Module Enhancements
+- [ ] Add Members column to projects table
+- [ ] Implement project member assignment UI
+- [ ] Add project filtering by status
+- [ ] Add project tags management
+
+#### Invoices Module Enhancements
+- [ ] Add summary stats cards (Paid Invoices, Past Due Invoices, Outstanding Invoices)
+- [ ] Add status percentage indicators
+- [ ] Implement Batch Payments feature
+- [ ] Implement Bulk PDF Export
+- [ ] Add Toggle Table view
+- [ ] Add Recurring Invoices feature
+- [ ] Add Total Tax column
+
+### Tier 2: Extended Operations (Medium Priority)
+
+#### Accounting Module (14 sub-items)
+- [ ] Banking - Bank account management
+- [ ] Registers - Account registers
+- [ ] Checks - Check processing
+- [ ] Journal Entry - Manual journal entries
+- [ ] Transfer - Fund transfers
+- [ ] Reconcile - Bank reconciliation
+- [ ] Budget - Budget planning and tracking
+- [ ] Accounting Reports - Financial reports
+- [ ] Accounting Settings - Configuration
+
+#### Customers Module Enhancements
+- [ ] Add Activity history tab
+- [ ] Implement customer import/export functionality
+- [ ] Add customer contacts management UI
+
+#### Leads Module Enhancements
+- [ ] Implement lead pipeline visualization
+- [ ] Add lead sources tracking
+- [ ] Add lead assignment functionality
+- [ ] Implement conversion to customers workflow
+
+#### Support Module Enhancements
+- [ ] Add ticket replies functionality
+- [ ] Implement department assignment
+- [ ] Add priority levels UI
+- [ ] Add ticket status tracking visualization
+
+#### HR Records Enhancements
+- [ ] Add role assignment UI
+- [ ] Add department organization
+- [ ] Add employment status tracking
+
+#### Timesheets Enhancements
+- [ ] Implement timer functionality in header
+- [ ] Add approval workflows for timesheets
+- [ ] Add leave approval workflows
+
+### Tier 3: Advanced Features (Low Priority)
+
+#### Subscriptions Module
+- [ ] Implement subscription plans management
+- [ ] Add recurring billing functionality
+- [ ] Add subscription status tracking
+
+#### Contracts Module
+- [ ] Implement contract signatures
+- [ ] Add contract templates
+- [ ] Add contract expiry tracking
+
+#### Documents Module
+- [ ] Implement document sharing functionality
+- [ ] Add document organization/folders
+- [ ] Add document version control
+
+#### Knowledge Base Module
+- [ ] Implement article categories
+- [ ] Add article search functionality
+- [ ] Add article publishing workflow
+
+### Tier 4: System/Admin Features
+
+#### Setup Module
+- [ ] Email templates management
+- [ ] Custom fields configuration
+- [ ] Roles & permissions UI
+- [ ] General settings page
+- [ ] Theme customization UI
+
+#### Reports Module
+- [ ] Business intelligence dashboard
+- [ ] Custom report builder
+- [ ] Report scheduling
+- [ ] Report export functionality
+
+#### Utilities Module
+- [ ] System utilities and tools
+- [ ] Data cleanup tools
+- [ ] System health monitoring
+
+#### Flex Form
+- [ ] Custom form builder
+- [ ] Form submission handling
+- [ ] Form analytics
+
+#### ImportSync
+- [ ] Data import/export synchronization
+- [ ] Bulk data operations
+- [ ] Import validation
+
+### Common UI Patterns (Apply to All Modules)
+
+#### Standard Table Features
+- [ ] Implement pagination (10/25/50/100/All) across all tables
+- [ ] Add column sorting to all tables
+- [ ] Add Reload button to all tables
+- [ ] Ensure consistent empty states ("No entries found")
+
+#### Standard Actions
+- [ ] Ensure all modules have Edit row action
+- [ ] Ensure all modules have Delete row action
+- [ ] Ensure all modules have View details row action
+- [ ] Implement consistent Export functionality
+
+#### Status Indicators
+- [ ] Add color-coded status cards where applicable
+- [ ] Add badge counts to navigation items
+- [ ] Add percentage indicators to status cards
+- [ ] Add progress tracking visualizations
+
+### Global Features
+
+#### Header Enhancements
+- [ ] Implement global search functionality
+- [ ] Add notifications with badge count
+- [ ] Add Settings link in header
+- [ ] Implement Timer (Start Timer button) in header
+
+#### Quick Add Menu
+- [ ] Add Goal to quick add menu
+- [ ] Add Article to quick add menu
+- [ ] Add Survey to quick add menu
+- [ ] Add Staff Member to quick add menu
+- [ ] Add Event to quick add menu
+
+#### User Profile Menu
+- [ ] Add "My Timesheets" link
+- [ ] Add "Share documents, ideas.." feature
+- [ ] Implement "Edit Profile" page
+
+#### Sidebar Enhancements
+- [ ] Add badge counts on menu items
+- [ ] Implement submenu expansion/collapse
+- [ ] Add active state highlighting
+
+### Testing & Quality Assurance
+- [ ] Test CRUD operations for all entities
+- [ ] Test authentication and authorization
+- [ ] Test data relationships
+- [ ] Test search and filters
+- [ ] Test export functionality
+- [ ] Add screenshots to documentation
+- [ ] Create E2E test suite
+- [ ] Perform parity gap analysis with original system
+
+### Additional Features from Original System
+- [ ] Expenses module - Expense tracking
+- [ ] Estimate Request module - Customer estimate requests
+- [ ] Audit Trail - Activity logging and tracking
+- [ ] Announcements system
+- [ ] Reminders system
+- [ ] Goals tracking
+- [ ] Surveys functionality
+- [ ] Events/Calendar management

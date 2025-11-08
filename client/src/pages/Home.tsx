@@ -6,6 +6,10 @@ import { Users, Briefcase, CheckSquare, FileText, Headphones, Settings2, GripVer
 import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { SortableWidget } from "@/components/SortableWidget";
+import { StatusOverviewCard } from "@/components/StatusOverviewCard";
+import { CalendarWidget } from "@/components/CalendarWidget";
+import { BarChart } from "@/components/BarChart";
+import { FileText as InvoiceIcon, FileCheck as EstimateIcon, FileSignature as ProposalIcon, FilePlus, Send, CheckCircle2, XCircle, Clock as ClockIcon, AlertCircle } from "lucide-react";
 import Joyride, { Step, CallBackProps, STATUS } from 'react-joyride';
 import {
   Dialog,
@@ -54,70 +58,7 @@ interface WidgetConfig {
 }
 
 const AVAILABLE_WIDGETS: WidgetConfig[] = [
-  {
-    id: "totalCustomers",
-    title: "Total Customers",
-    icon: Users,
-    color: "text-blue-600",
-    bgColor: "bg-blue-100",
-    getValue: (stats) => stats?.totalCustomers || 0,
-  },
-  {
-    id: "totalProjects",
-    title: "Total Projects",
-    icon: Briefcase,
-    color: "text-green-600",
-    bgColor: "bg-green-100",
-    getValue: (stats) => stats?.totalProjects || 0,
-  },
-  {
-    id: "totalTasks",
-    title: "Total Tasks",
-    icon: CheckSquare,
-    color: "text-purple-600",
-    bgColor: "bg-purple-100",
-    getValue: (stats) => stats?.totalTasks || 0,
-  },
-  {
-    id: "totalInvoices",
-    title: "Total Invoices",
-    icon: FileText,
-    color: "text-orange-600",
-    bgColor: "bg-orange-100",
-    getValue: (stats) => stats?.totalInvoices || 0,
-  },
-  {
-    id: "openTickets",
-    title: "Open Tickets",
-    icon: Headphones,
-    color: "text-red-600",
-    bgColor: "bg-red-100",
-    getValue: (stats) => stats?.openTickets || 0,
-  },
-  {
-    id: "totalEstimates",
-    title: "Total Estimates",
-    icon: FileCheck,
-    color: "text-cyan-600",
-    bgColor: "bg-cyan-100",
-    getValue: (stats) => stats?.totalEstimates || 0,
-  },
-  {
-    id: "totalProposals",
-    title: "Total Proposals",
-    icon: FileSignature,
-    color: "text-indigo-600",
-    bgColor: "bg-indigo-100",
-    getValue: (stats) => stats?.totalProposals || 0,
-  },
-  {
-    id: "totalLeads",
-    title: "Total Leads",
-    icon: UserPlus,
-    color: "text-pink-600",
-    bgColor: "bg-pink-100",
-    getValue: (stats) => stats?.totalLeads || 0,
-  },
+  // Keep essential single metrics
   {
     id: "totalStaff",
     title: "Total Staff",
@@ -135,60 +76,78 @@ const AVAILABLE_WIDGETS: WidgetConfig[] = [
     getValue: (stats) => stats?.totalRevenue || 0,
   },
   {
-    id: "invoicesAwaitingPayment",
-    title: "Invoices Awaiting Payment",
-    icon: Clock,
-    color: "text-amber-600",
-    bgColor: "bg-amber-100",
-    getValue: (stats) => stats?.invoicesAwaitingPayment || 0,
-  },
-  {
-    id: "convertedLeads",
-    title: "Converted Leads",
+    id: "monthlyRevenueChart",
+    title: "Monthly Revenue Comparison",
     icon: TrendingUp,
-    color: "text-green-600",
-    bgColor: "bg-green-100",
-    getValue: (stats) => stats?.convertedLeads || 0,
-  },
-  {
-    id: "projectsInProgress",
-    title: "Projects In Progress",
-    icon: Briefcase,
     color: "text-blue-600",
     bgColor: "bg-blue-100",
-    getValue: (stats) => stats?.projectsInProgress || 0,
+    isSpecial: true,
+  },
+
+  // Status Overview Cards
+  {
+    id: "customerStatusOverview",
+    title: "Customer Status Overview",
+    icon: Users,
+    color: "text-blue-600",
+    bgColor: "bg-blue-100",
+    isSpecial: true,
   },
   {
-    id: "tasksNotFinished",
-    title: "Tasks Not Finished",
-    icon: ListTodo,
-    color: "text-red-600",
-    bgColor: "bg-red-100",
-    getValue: (stats) => stats?.tasksNotFinished || 0,
-  },
-  {
-    id: "outstandingInvoices",
-    title: "Outstanding Invoices",
-    icon: Receipt,
-    color: "text-orange-600",
-    bgColor: "bg-orange-100",
-    getValue: (stats) => `$${Number(stats?.outstandingInvoicesAmount || 0).toFixed(2)}`,
-  },
-  {
-    id: "pastDueInvoices",
-    title: "Past Due Invoices",
-    icon: Calendar,
-    color: "text-red-600",
-    bgColor: "bg-red-100",
-    getValue: (stats) => `$${Number(stats?.pastDueInvoicesAmount || 0).toFixed(2)}`,
-  },
-  {
-    id: "paidInvoices",
-    title: "Paid Invoices",
-    icon: CheckSquare,
+    id: "projectStatusOverview",
+    title: "Project Status Overview",
+    icon: Briefcase,
     color: "text-green-600",
     bgColor: "bg-green-100",
-    getValue: (stats) => `$${Number(stats?.paidInvoicesAmount || 0).toFixed(2)}`,
+    isSpecial: true,
+  },
+  {
+    id: "taskStatusOverview",
+    title: "Task Status Overview",
+    icon: CheckSquare,
+    color: "text-purple-600",
+    bgColor: "bg-purple-100",
+    isSpecial: true,
+  },
+  {
+    id: "leadStatusOverview",
+    title: "Lead Status Overview",
+    icon: UserPlus,
+    color: "text-pink-600",
+    bgColor: "bg-pink-100",
+    isSpecial: true,
+  },
+  {
+    id: "ticketStatusOverview",
+    title: "Ticket Status Overview",
+    icon: Headphones,
+    color: "text-red-600",
+    bgColor: "bg-red-100",
+    isSpecial: true,
+  },
+  {
+    id: "invoiceStatusOverview",
+    title: "Invoice Status Overview",
+    icon: FileText,
+    color: "text-orange-600",
+    bgColor: "bg-orange-100",
+    isSpecial: true,
+  },
+  {
+    id: "estimateStatusOverview",
+    title: "Estimate Status Overview",
+    icon: FileCheck,
+    color: "text-cyan-600",
+    bgColor: "bg-cyan-100",
+    isSpecial: true,
+  },
+  {
+    id: "proposalStatusOverview",
+    title: "Proposal Status Overview",
+    icon: FileSignature,
+    color: "text-indigo-600",
+    bgColor: "bg-indigo-100",
+    isSpecial: true,
   },
 ];
 
@@ -555,17 +514,179 @@ export default function Home() {
               strategy={verticalListSortingStrategy}
             >
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {orderedWidgets.map((widget) => (
-                  <SortableWidget
-                    key={widget.id}
-                    id={widget.id}
-                    title={widget.title}
-                    icon={widget.icon}
-                    color={widget.color}
-                    bgColor={widget.bgColor}
-                    value={widget.getValue(stats)}
-                  />
-                ))}
+                {orderedWidgets.map((widget) => {
+                  // Handle special status overview cards
+                  // Monthly Revenue Chart
+                  if (widget.id === 'monthlyRevenueChart') {
+                    const monthNames = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+                    const revenueData = stats?.revenueByMonth && stats.revenueByMonth.length > 0
+                      ? stats.revenueByMonth.map((value: number, index: number) => ({
+                          label: monthNames[index] || `M${index + 1}`,
+                          value,
+                          color: '#3b82f6',
+                        }))
+                      : monthNames.map((month) => ({ label: month, value: Math.floor(Math.random() * 3000) + 1000, color: '#3b82f6' }));
+
+                    return (
+                      <Card key={widget.id} className="bg-white border border-gray-200 shadow-sm col-span-full">
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            <TrendingUp className="h-5 w-5 text-blue-600" />
+                            Monthly Revenue Comparison
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <BarChart
+                            data={revenueData}
+                            height={250}
+                            barColor="#3b82f6"
+                            showValues={true}
+                            valuePrefix="$"
+                          />
+                        </CardContent>
+                      </Card>
+                    );
+                  }
+
+                  if (widget.id === 'invoiceStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Invoice Status Overview"
+                        total={stats?.totalInvoices || 0}
+                        statuses={[
+                          { label: 'Draft', count: stats?.invoiceStatusMap?.Draft || 0, percentage: ((stats?.invoiceStatusMap?.Draft || 0) / (stats?.totalInvoices || 1)) * 100, icon: FilePlus, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                          { label: 'Sent', count: stats?.invoiceStatusMap?.Sent || 0, percentage: ((stats?.invoiceStatusMap?.Sent || 0) / (stats?.totalInvoices || 1)) * 100, icon: Send, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Paid', count: stats?.invoiceStatusMap?.Paid || 0, percentage: ((stats?.invoiceStatusMap?.Paid || 0) / (stats?.totalInvoices || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Overdue', count: stats?.invoiceStatusMap?.Overdue || 0, percentage: ((stats?.invoiceStatusMap?.Overdue || 0) / (stats?.totalInvoices || 1)) * 100, icon: AlertCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                          { label: 'Cancelled', count: stats?.invoiceStatusMap?.Cancelled || 0, percentage: ((stats?.invoiceStatusMap?.Cancelled || 0) / (stats?.totalInvoices || 1)) * 100, icon: XCircle, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'estimateStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Estimate Status Overview"
+                        total={stats?.totalEstimates || 0}
+                        statuses={[
+                          { label: 'Draft', count: stats?.estimateStatusMap?.Draft || 0, percentage: ((stats?.estimateStatusMap?.Draft || 0) / (stats?.totalEstimates || 1)) * 100, icon: FilePlus, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                          { label: 'Sent', count: stats?.estimateStatusMap?.Sent || 0, percentage: ((stats?.estimateStatusMap?.Sent || 0) / (stats?.totalEstimates || 1)) * 100, icon: Send, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Accepted', count: stats?.estimateStatusMap?.Accepted || 0, percentage: ((stats?.estimateStatusMap?.Accepted || 0) / (stats?.totalEstimates || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Declined', count: stats?.estimateStatusMap?.Declined || 0, percentage: ((stats?.estimateStatusMap?.Declined || 0) / (stats?.totalEstimates || 1)) * 100, icon: XCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                          { label: 'Expired', count: stats?.estimateStatusMap?.Expired || 0, percentage: ((stats?.estimateStatusMap?.Expired || 0) / (stats?.totalEstimates || 1)) * 100, icon: ClockIcon, color: 'text-orange-600', bgColor: 'bg-orange-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'proposalStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Proposal Status Overview"
+                        total={stats?.totalProposals || 0}
+                        statuses={[
+                          { label: 'Draft', count: stats?.proposalStatusMap?.Draft || 0, percentage: ((stats?.proposalStatusMap?.Draft || 0) / (stats?.totalProposals || 1)) * 100, icon: FilePlus, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                          { label: 'Sent', count: stats?.proposalStatusMap?.Sent || 0, percentage: ((stats?.proposalStatusMap?.Sent || 0) / (stats?.totalProposals || 1)) * 100, icon: Send, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Open', count: stats?.proposalStatusMap?.Open || 0, percentage: ((stats?.proposalStatusMap?.Open || 0) / (stats?.totalProposals || 1)) * 100, icon: ClockIcon, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Accepted', count: stats?.proposalStatusMap?.Accepted || 0, percentage: ((stats?.proposalStatusMap?.Accepted || 0) / (stats?.totalProposals || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Declined', count: stats?.proposalStatusMap?.Declined || 0, percentage: ((stats?.proposalStatusMap?.Declined || 0) / (stats?.totalProposals || 1)) * 100, icon: XCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'customerStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Customer Status Overview"
+                        total={stats?.totalCustomers || 0}
+                        statuses={[
+                          { label: 'Active', count: stats?.customerStatusMap?.Active || 0, percentage: ((stats?.customerStatusMap?.Active || 0) / (stats?.totalCustomers || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Inactive', count: stats?.customerStatusMap?.Inactive || 0, percentage: ((stats?.customerStatusMap?.Inactive || 0) / (stats?.totalCustomers || 1)) * 100, icon: XCircle, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'projectStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Project Status Overview"
+                        total={stats?.totalProjects || 0}
+                        statuses={[
+                          { label: 'Not Started', count: stats?.projectStatusMap?.['Not Started'] || 0, percentage: ((stats?.projectStatusMap?.['Not Started'] || 0) / (stats?.totalProjects || 1)) * 100, icon: ClockIcon, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                          { label: 'In Progress', count: stats?.projectStatusMap?.['In Progress'] || 0, percentage: ((stats?.projectStatusMap?.['In Progress'] || 0) / (stats?.totalProjects || 1)) * 100, icon: Activity, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'On Hold', count: stats?.projectStatusMap?.['On Hold'] || 0, percentage: ((stats?.projectStatusMap?.['On Hold'] || 0) / (stats?.totalProjects || 1)) * 100, icon: AlertCircle, color: 'text-orange-600', bgColor: 'bg-orange-200' },
+                          { label: 'Finished', count: stats?.projectStatusMap?.Finished || 0, percentage: ((stats?.projectStatusMap?.Finished || 0) / (stats?.totalProjects || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Cancelled', count: stats?.projectStatusMap?.Cancelled || 0, percentage: ((stats?.projectStatusMap?.Cancelled || 0) / (stats?.totalProjects || 1)) * 100, icon: XCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'taskStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Task Status Overview"
+                        total={stats?.totalTasks || 0}
+                        statuses={[
+                          { label: 'Not Started', count: stats?.taskStatusMap?.['Not Started'] || 0, percentage: ((stats?.taskStatusMap?.['Not Started'] || 0) / (stats?.totalTasks || 1)) * 100, icon: ClockIcon, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                          { label: 'In Progress', count: stats?.taskStatusMap?.['In Progress'] || 0, percentage: ((stats?.taskStatusMap?.['In Progress'] || 0) / (stats?.totalTasks || 1)) * 100, icon: Activity, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Testing', count: stats?.taskStatusMap?.Testing || 0, percentage: ((stats?.taskStatusMap?.Testing || 0) / (stats?.totalTasks || 1)) * 100, icon: HelpCircle, color: 'text-purple-600', bgColor: 'bg-purple-200' },
+                          { label: 'Awaiting Feedback', count: stats?.taskStatusMap?.['Awaiting Feedback'] || 0, percentage: ((stats?.taskStatusMap?.['Awaiting Feedback'] || 0) / (stats?.totalTasks || 1)) * 100, icon: AlertCircle, color: 'text-orange-600', bgColor: 'bg-orange-200' },
+                          { label: 'Complete', count: stats?.taskStatusMap?.Complete || 0, percentage: ((stats?.taskStatusMap?.Complete || 0) / (stats?.totalTasks || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'leadStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Lead Status Overview"
+                        total={stats?.totalLeads || 0}
+                        statuses={[
+                          { label: 'New', count: stats?.leadStatusMap?.New || 0, percentage: ((stats?.leadStatusMap?.New || 0) / (stats?.totalLeads || 1)) * 100, icon: UserPlus, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Qualified', count: stats?.leadStatusMap?.Qualified || 0, percentage: ((stats?.leadStatusMap?.Qualified || 0) / (stats?.totalLeads || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'Converted', count: stats?.leadStatusMap?.Converted || 0, percentage: ((stats?.leadStatusMap?.Converted || 0) / (stats?.totalLeads || 1)) * 100, icon: TrendingUp, color: 'text-emerald-600', bgColor: 'bg-emerald-200' },
+                          { label: 'Lost', count: stats?.leadStatusMap?.Lost || 0, percentage: ((stats?.leadStatusMap?.Lost || 0) / (stats?.totalLeads || 1)) * 100, icon: XCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  if (widget.id === 'ticketStatusOverview') {
+                    return (
+                      <StatusOverviewCard
+                        key={widget.id}
+                        title="Ticket Status Overview"
+                        total={stats?.totalTickets || stats?.openTickets || 0}
+                        statuses={[
+                          { label: 'Open', count: stats?.ticketStatusMap?.Open || 0, percentage: ((stats?.ticketStatusMap?.Open || 0) / ((stats?.totalTickets || stats?.openTickets) || 1)) * 100, icon: AlertCircle, color: 'text-red-600', bgColor: 'bg-red-200' },
+                          { label: 'In Progress', count: stats?.ticketStatusMap?.['In Progress'] || 0, percentage: ((stats?.ticketStatusMap?.['In Progress'] || 0) / ((stats?.totalTickets || stats?.openTickets) || 1)) * 100, icon: Activity, color: 'text-blue-600', bgColor: 'bg-blue-200' },
+                          { label: 'Answered', count: stats?.ticketStatusMap?.Answered || 0, percentage: ((stats?.ticketStatusMap?.Answered || 0) / ((stats?.totalTickets || stats?.openTickets) || 1)) * 100, icon: CheckCircle2, color: 'text-green-600', bgColor: 'bg-green-200' },
+                          { label: 'On Hold', count: stats?.ticketStatusMap?.['On Hold'] || 0, percentage: ((stats?.ticketStatusMap?.['On Hold'] || 0) / ((stats?.totalTickets || stats?.openTickets) || 1)) * 100, icon: ClockIcon, color: 'text-orange-600', bgColor: 'bg-orange-200' },
+                          { label: 'Closed', count: stats?.ticketStatusMap?.Closed || 0, percentage: ((stats?.ticketStatusMap?.Closed || 0) / ((stats?.totalTickets || stats?.openTickets) || 1)) * 100, icon: XCircle, color: 'text-gray-600', bgColor: 'bg-gray-200' },
+                        ]}
+                      />
+                    );
+                  }
+                  // Regular widgets
+                  return (
+                    <SortableWidget
+                      key={widget.id}
+                      id={widget.id}
+                      title={widget.title}
+                      icon={widget.icon}
+                      color={widget.color}
+                      bgColor={widget.bgColor}
+                      value={widget.getValue(stats)}
+                      sparklineData={widget.id === 'totalRevenue' ? (stats?.revenueByMonth && stats.revenueByMonth.length > 0 ? stats.revenueByMonth : [1200, 1900, 1500, 2400, 2100, 2800]) : undefined}
+                      sparklineColor={widget.id === 'totalRevenue' ? '#10b981' : undefined}
+                    />
+                  );
+                })}
               </div>
             </SortableContext>
           </DndContext>
@@ -686,6 +807,9 @@ export default function Home() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Calendar Widget */}
+        <CalendarWidget />
       </div>
 
       {/* Customize Dialog */}

@@ -100,6 +100,7 @@ export const customerGroups = mysqlTable("customerGroups", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 100 }).notNull().unique(),
   description: text("description"),
+  color: varchar("color", { length: 7 }).default("#3b82f6"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
