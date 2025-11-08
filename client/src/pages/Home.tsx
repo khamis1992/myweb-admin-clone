@@ -572,7 +572,7 @@ export default function Home() {
         )}
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Card>
+          <Card className="bg-white border border-gray-200 shadow-sm">
             <CardHeader>
               <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
@@ -630,7 +630,7 @@ export default function Home() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-white border border-gray-200 shadow-sm">
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
             </CardHeader>
