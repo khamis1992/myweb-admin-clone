@@ -698,3 +698,52 @@
 - [x] Display selected date range in dashboard header
 - [x] Test all preset options and custom ranges
 - [x] Save checkpoint
+
+## Leads Management Module (In Progress)
+
+### Phase 1 - Database Schema & Backend API
+- [x] Check if leads table exists in schema
+- [x] Add lead_activities table for tracking interactions
+- [x] Create backend CRUD functions for leads in server/db.ts
+- [x] Create leads router in server/routers.ts
+- [x] Add endpoints: list, getById, create, update, delete, convert
+- [x] Add lead scoring calculation logic
+- [x] Add pipeline stage management endpoints
+
+### Phase 2 - Leads Page with Pipeline
+- [x] Create Leads.tsx page component
+- [x] Add route for /leads in App.tsx
+- [x] Design pipeline board with columns (New, Contacted, Qualified, Proposal, Won, Lost)
+- [x] Add summary cards with lead counts by stage
+- [x] Implement lead search and filtering (status, score, source, assigned to)
+- [x] Create lead creation dialog with all fields
+- [x] Add drag-and-drop between pipeline stages (optional)
+- [x] Display lead cards with key information
+
+### Phase 3 - LeadDetail Page
+- [ ] Create LeadDetail.tsx page component
+- [ ] Add route for /leads/:id in App.tsx
+- [ ] Display lead information (contact details, company, source, score)
+- [ ] Show lead score with visual indicator (Hot/Warm/Cold)
+- [ ] Create activity timeline component
+- [ ] Add activity types (Call, Email, Meeting, Note)
+- [ ] Implement add activity functionality
+- [ ] Display pipeline stage history
+
+### Phase 4 - Lead Conversion
+- [ ] Create "Convert to Customer" button in LeadDetail
+- [ ] Build conversion dialog to confirm and map fields
+- [ ] Implement backend conversion logic
+- [ ] Create customer record from lead data
+- [ ] Update lead status to "Converted"
+- [ ] Link lead history to customer record
+- [ ] Show success message and redirect to customer
+
+### Phase 5 - Testing and Delivery
+- [ ] Test lead creation and editing
+- [ ] Test pipeline stage changes
+- [ ] Test activity tracking
+- [ ] Test lead scoring updates
+- [ ] Test conversion to customer
+- [ ] Verify all filters and search work
+- [ ] Save checkpoint

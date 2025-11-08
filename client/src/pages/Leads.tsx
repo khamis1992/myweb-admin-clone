@@ -34,7 +34,8 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, UserPlus, TrendingUp } from "lucide-react";
+import { Plus, Pencil, Trash2, UserPlus, TrendingUp, LayoutGrid, List, Flame, Droplet, Snowflake, Building2, Mail, Phone } from "lucide-react";
+import { useLocation } from "wouter";
 
 const STATUS_COLORS = {
   new: "bg-blue-500",
@@ -46,8 +47,16 @@ const STATUS_COLORS = {
   lost: "bg-red-500",
 };
 
+const SCORE_CONFIG = {
+  Hot: { icon: Flame, color: "text-red-500", bgColor: "bg-red-50", label: "Hot" },
+  Warm: { icon: Droplet, color: "text-orange-500", bgColor: "bg-orange-50", label: "Warm" },
+  Cold: { icon: Snowflake, color: "text-blue-500", bgColor: "bg-blue-50", label: "Cold" },
+};
+
 export default function Leads() {
+  const [, navigate] = useLocation();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'table' | 'pipeline'>('pipeline');
   const [formData, setFormData] = useState({
     name: "",
     company: "",
@@ -139,22 +148,155 @@ export default function Leads() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Leads</h1>
             <p className="text-muted-foreground mt-2">
-              Track and manage potential customers
+              Track and manage potential customers through the sales pipeline
             </p>
           </div>
-          <Button onClick={() => setIsCreateOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            New Lead
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center border rounded-md">
+              <Button
+                variant={viewMode === 'pipeline' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('pipeline')}
+                className="rounded-r-none"
+              >
+                <LayoutGrid className="h-4 w-4 mr-1" />
+                Pipeline
+              </Button>
+              <Button
+                variant={viewMode === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('table')}
+                className="rounded-l-none"
+              >
+                <List className="h-4 w-4 mr-1" />
+                Table
+              </Button>
+            </div>
+            <Button onClick={() => setIsCreateOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              New Lead
+            </Button>
+          </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>All Leads</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8">Loading leads...</div>
+        {/* Summary Cards */}
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+              <UserPlus className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{leads?.length || 0}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Qualified</CardTitle>
+              <TrendingUp className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {leads?.filter((l: any) => l.statusId === 3).length || 0}
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Won</CardTitle>
+              <div className="h-3 w-3 rounded-full bg-emerald-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {leads?.filter((l: any) => l.statusId === 5).length || 0}
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {leads && leads.length > 0
+                  ? `${Math.round((leads.filter((l: any) => l.statusId === 5).length / leads.length) * 100)}%`
+                  : '0%'}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {viewMode === 'pipeline' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {leadStatuses?.map((status: any) => {
+              const statusLeads = leads?.filter((l: any) => l.statusId === status.id) || [];
+              return (
+                <Card key={status.id} className="flex flex-col">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium">{status.name}</CardTitle>
+                      <Badge variant="secondary" className="text-xs">
+                        {statusLeads.length}
+                      </Badge>
+                    </div>
+                    <div className={`h-1 w-full rounded-full ${STATUS_COLORS[status.name.toLowerCase() as keyof typeof STATUS_COLORS] || 'bg-gray-500'}`} />
+                  </CardHeader>
+                  <CardContent className="flex-1 space-y-2 pt-0">
+                    {statusLeads.length === 0 ? (
+                      <div className="text-center py-8 text-sm text-muted-foreground">
+                        No leads
+                      </div>
+                    ) : (
+                      statusLeads.map((lead: any) => (
+                        <Card
+                          key={lead.id}
+                          className="p-3 cursor-pointer hover:shadow-md transition-shadow"
+                          onClick={() => navigate(`/leads/${lead.id}`)}
+                        >
+                          <div className="space-y-2">
+                            <div className="font-medium text-sm truncate">{lead.name}</div>
+                            {lead.company && (
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Building2 className="h-3 w-3" />
+                                <span className="truncate">{lead.company}</span>
+                              </div>
+                            )}
+                            {lead.email && (
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Mail className="h-3 w-3" />
+                                <span className="truncate">{lead.email}</span>
+                              </div>
+                            )}
+                            {lead.phone && (
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <Phone className="h-3 w-3" />
+                                <span className="truncate">{lead.phone}</span>
+                              </div>
+                            )}
+                            {(lead as any).leadValue && (
+                              <div className="text-xs font-medium text-green-600">
+                                {formatCurrency((lead as any).leadValue)}
+                              </div>
+                            )}
+                          </div>
+                        </Card>
+                      ))
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        {viewMode === 'table' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>All Leads</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (              <div className="text-center py-8">Loading leads...</div>
             ) : !leads || leads.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 No leads found. Create your first lead to get started.
@@ -218,8 +360,9 @@ export default function Leads() {
                 </TableBody>
               </Table>
             )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Create Lead Dialog */}
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
